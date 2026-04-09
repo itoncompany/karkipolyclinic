@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Accounting Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.stat-card { border-radius: 10px; padding: 20px; color: #fff; margin-bottom: 15px; }
+.stat-card h3 { font-size: 28px; margin-bottom: 5px; }
+.stat-card p { margin: 0; opacity: 0.9; }
+.stat-card .icon { font-size: 40px; opacity: 0.3; position: absolute; right: 20px; top: 20px; }
+.bg-revenue { background: linear-gradient(135deg, #28a745, #20c997); }
+.bg-pending { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+.bg-cancelled { background: linear-gradient(135deg, #dc3545, #e83e8c); }
+.bg-today { background: linear-gradient(135deg, #007bff, #6610f2); }
+.chart-card { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 20px; }
+.chart-card h5 { margin-bottom: 15px; font-weight: 600; }
+.quick-links a { display: inline-block; margin: 5px; padding: 8px 16px; border-radius: 5px; background: #f8f9fa; border: 1px solid #dee2e6; color: #333; text-decoration: none; transition: all 0.2s; }
+.quick-links a:hover { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+</style>
+{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="fa-solid fa-house"></i></a></li>
+                        <li class="breadcrumb-item">Admin</li>
+                        <li class="breadcrumb-item active">Accounting</li>
+                    </ol>
+                    <h2 class="breadcrumb-title">Accounting Dashboard</h2>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container">
+        {% if not billing_ready %}
+        <div class="alert alert-warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Accounting tables are not available. Please run <code>python manage.py migrate</code> to set up billing tables.
+        </div>
+        {% else %}
+
+        <!-- Quick Links -->
+        <div class="quick-links mb-4">
+            <a href="{% url 'Accounting:billing-list' %}"><i class="fa-solid fa-list"></i> All Invoices</a>
+            <a href="{% url 'Accounting:create-billing' %}"><i class="fa-solid fa-plus"></i> Counter Billing</a>
+            <a href="{% url 'Admins:admin_dashboard' %}"><i class="fa-solid fa-gauge"></i> Admin Dashboard</a>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-sm-6">
+                <div class="stat-card bg-revenue position-relative">
+                    <i class="fa-solid fa-indian-rupee-sign icon"></i>
+                    <h3>NPR {{ total_revenue }}</h3>
+                    <p>Total Revenue (Paid)</p>
+                    <small>{{ paid_count }} invoice(s)</small>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6">
+                <div class="stat-card bg-pending position-relative">
+                    <i class="fa-solid fa-clock icon"></i>
+                    <h3>NPR {{ total_pending }}</h3>
+                    <p>Pending Amount</p>
+                    <small>{{ pending_count }} invoice(s)</small>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6">
+                <div class="stat-card bg-cancelled position-relative">
+                    <i class="fa-solid fa-ban icon"></i>
+                    <h3>NPR {{ total_cancelled }}</h3>
+                    <p>Cancelled Amount</p>
+                    <small>{{ cancelled_count }} invoice(s)</small>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6">
+                <div class="stat-card bg-today position-relative">
+                    <i class="fa-solid fa-calendar-day icon"></i>
+                    <h3>NPR {{ today_revenue }}</h3>
+                    <p>Today's Revenue</p>
+                    <small>{{ total_invoices }} total invoices</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="chart-card">
+                    <h5><i class="fa-solid fa-chart-line"></i> Monthly Revenue Trend</h5>
+                    <canvas id="monthlyRevenueChart" height="100"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-card">
+                    <h5><i class="fa-solid fa-chart-pie"></i> Payment Status</h5>
+                    <canvas id="paymentStatusChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <h5><i class="fa-solid fa-chart-bar"></i> Revenue by Source</h5>
+                    <canvas id="sourceRevenueChart" height="150"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <h5><i class="fa-solid fa-chart-bar"></i> Invoice Count by Source</h5>
+                    <canvas id="sourceCountChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Records -->
+        <div class="chart-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left"></i> Recent Invoices</h5>
+                <a href="{% url 'Accounting:billing-list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Patient</th>
+                            <th>Source</th>
+                            <th>Provider</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in recent_records %}
+                        <tr>
+                            <td><strong>{{ record.invoice_number }}</strong></td>
+                            <td>{{ record.patient.display_name }}</td>
+                            <td>
+                                <span class="badge {% if record.source_type == 'appointment' %}bg-primary{% elif record.source_type == 'laboratory' %}bg-info{% else %}bg-success{% endif %}">
+                                    {{ record.source_label }}
+                                </span>
+                            </td>
+                            <td>{{ record.display_provider }}</td>
+                            <td>
+                                <span class="badge {% if record.payment_status == 'paid' %}bg-success{% elif record.payment_status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ record.get_payment_status_display }}
+                                </span>
+                            </td>
+                            <td>NPR {{ record.total_amount }}</td>
+                            <td>{{ record.date|date:"d M Y" }}</td>
+                            <td>
+                                <a href="{% url 'Accounting:billing-detail' record.invoice_number %}" class="btn btn-sm btn-outline-primary" title="View"><i class="fa-solid fa-eye"></i></a>
+                                <a href="{% url 'Accounting:edit-billing' record.invoice_number %}" class="btn btn-sm btn-outline-warning" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted py-4">No billing records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if billing_ready %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Monthly Revenue Chart
+    new Chart(document.getElementById('monthlyRevenueChart'), {
+        type: 'line',
+        data: {
+            labels: {{ monthly_labels|safe }},
+            datasets: [{
+                label: 'Revenue (NPR)',
+                data: {{ monthly_values|safe }},
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#28a745',
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Payment Status Pie
+    new Chart(document.getElementById('paymentStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Paid', 'Pending', 'Cancelled'],
+            datasets: [{
+                data: [{{ paid_count }}, {{ pending_count }}, {{ cancelled_count }}],
+                backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // Revenue by Source Bar
+    new Chart(document.getElementById('sourceRevenueChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Appointments', 'Laboratory', 'Pharmacy'],
+            datasets: [{
+                label: 'Revenue (NPR)',
+                data: [{{ appointment_revenue }}, {{ laboratory_revenue }}, {{ pharmacy_revenue }}],
+                backgroundColor: ['#007bff', '#17a2b8', '#28a745'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Count by Source Bar
+    new Chart(document.getElementById('sourceCountChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Appointments', 'Laboratory', 'Pharmacy'],
+            datasets: [{
+                label: 'Invoices',
+                data: [{{ appointment_count }}, {{ laboratory_count }}, {{ pharmacy_count }}],
+                backgroundColor: ['#6f42c1', '#fd7e14', '#20c997'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

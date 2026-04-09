@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Patient Profile Settings{% endblock %}
+
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+                        <li class="breadcrumb-item" aria-current="page">Patient</li>
+                        <li class="breadcrumb-item active">Settings</li>
+                    </ol>
+                    <h2 class="breadcrumb-title">Settings</h2>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <div class="breadcrumb-bg">
+        <img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+        <img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+        <img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+        <img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+    </div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content">
+    <div class="container">
+        <div class="row">
+
+            <!-- Profile Sidebar -->
+            {% include 'patients/partials/_sidebar.html' %}
+            <!-- /Profile Sidebar -->
+
+            <div class="col-lg-8 col-xl-9">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="border-bottom pb-3 mb-3">
+                            <h5>Profile Settings</h5>
+                        </div>
+                        {% if messages %}
+                        <div class="mb-3">
+                            {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="setting-card">
+                                <label class="form-label mb-2">Profile Photo</label>
+                                <div class="change-avatar img-upload">
+                                    <div class="profile-img">
+                                        {% if current_profile and current_profile.profile_image %}
+                                        <img src="{{ current_profile.profile_image.url }}" alt="Profile"
+                                            style="width:80px;height:80px;object-fit:cover;border-radius:8px;">
+                                        {% else %}
+                                        <img src="{{ patients.profile_image_url }}" alt="Profile"
+                                            style="width:80px;height:80px;object-fit:cover;border-radius:8px;">
+                                        {% endif %}
+                                    </div>
+                                    <div class="upload-img">
+                                        <div class="imgs-load d-flex align-items-center">
+                                            <div class="change-photo" style="cursor: pointer;">
+                                                Upload New
+                                                {{ profile_form.profile_image }}
+                                            </div>
+                                        </div>
+                                        <p>Your Image should Below 4 MB, Accepted format jpg,png,svg</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-title">
+                                <h6>Information</h6>
+                            </div>
+                            <div class="setting-card">
+                                <div class="row">
+                                    <div class="col-lg-4 col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">First Name <span
+                                                    class="text-danger">*</span></label>
+                                            {{ user_form.first_name }}
+                                            {% if user_form.first_name.errors %}
+                                            <div class="text-danger small">{{ user_form.first_name.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Last Name <span
+                                                    class="text-danger">*</span></label>
+                                            {{ user_form.last_name }}
+                                            {% if user_form.last_name.errors %}
+                                            <div class="text-danger small">{{ user_form.last_name.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Date of Birth</label>
+                                            <div class="form-icon">
+                                                {{ patient_form.date_of_birth }}
+                                                <span class="icon"><i class="isax isax-calendar-1"></i></span>
+                                            </div>
+                                            {% if patient_form.date_of_birth.errors %}
+                                            <div class="text-danger small">{{ patient_form.date_of_birth.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Phone Number</label>
+                                            {{ profile_form.phone }}
+                                            {% if profile_form.phone.errors %}
+                                            <div class="text-danger small">{{ profile_form.phone.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Email Address <span
+                                                    class="text-danger">*</span></label>
+                                            {{ user_form.email }}
+                                            {% if user_form.email.errors %}
+                                            <div class="text-danger small">{{ user_form.email.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Blood Group</label>
+                                            {{ patient_form.blood_type }}
+                                            {% if patient_form.blood_type.errors %}
+                                            <div class="text-danger small">{{ patient_form.blood_type.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Gender</label>
+                                            {{ patient_form.gender }}
+                                            {% if patient_form.gender.errors %}
+                                            <div class="text-danger small">{{ patient_form.gender.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-title">
+                                <h6>Address</h6>
+                            </div>
+                            <div class="setting-card">
+                                <div class="row">
+                                    <div class="col-lg-12">
+                                        <div class="mb-3">
+                                            <label class="form-label">Address</label>
+                                            {{ patient_form.address }}
+                                            {% if patient_form.address.errors %}
+                                            <div class="text-danger small">{{ patient_form.address.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">City</label>
+                                            {{ patient_form.city }}
+                                            {% if patient_form.city.errors %}
+                                            <div class="text-danger small">{{ patient_form.city.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">State</label>
+                                            {{ patient_form.state }}
+                                            {% if patient_form.state.errors %}
+                                            <div class="text-danger small">{{ patient_form.state.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Country</label>
+                                            {{ patient_form.country }}
+                                            {% if patient_form.country.errors %}
+                                            <div class="text-danger small">{{ patient_form.country.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-btn text-end">
+                                <a href="{% url 'Patients:patient_profile_settings' %}"
+                                    class="btn btn-md btn-light rounded-pill">Cancel</a>
+                                <button type="submit" class="btn btn-md btn-primary-gradient rounded-pill">Save
+                                    Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<!-- /Page Content -->
+{% endblock %}

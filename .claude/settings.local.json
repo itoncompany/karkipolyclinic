@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find C:UsersDEVELOPEROneDriveDocumentsDesktopkarkipolyclinickarki -name *.py -path *karki* -type f)"
+    ]
+  }
+}

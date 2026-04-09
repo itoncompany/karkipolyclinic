@@ -1,0 +1,544 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="fa-solid fa-house"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Doctor</li>
+						<li class="breadcrumb-item active">Dashboard</li>
+					</ol>
+					<h2 class="breadcrumb-title">Dashboard</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content doctor-content">
+	<div class="container">
+		<div class="row">
+
+			<!-- ============ Sidebar ============ -->
+			<div class="col-lg-4 col-xl-3 theiaStickySidebar">
+				<div class="profile-sidebar doctor-sidebar profile-sidebar-new">
+					{% include 'doctors/partials/_profile_header.html' %}
+					<div class="dashboard-widget">
+						{% with sidebar_active='dashboard' %}{% include 'doctors/partials/_sidebar.html' %}{% endwith %}
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-8 col-xl-9">
+				<div class="row">
+					<div class="col-xl-4 d-flex">
+						<div class="dashboard-box-col w-100">
+							<div class="dashboard-widget-box">
+								<div class="dashboard-content-info">
+									<h6>Total Patients</h6>
+									<h4>{{ total_patients }}</h4>
+								</div>
+								<div class="dashboard-widget-icon">
+									<span class="dash-icon-box"><i class="fa-solid fa-user-injured"></i></span>
+								</div>
+							</div>
+							<div class="dashboard-widget-box">
+								<div class="dashboard-content-info">
+									<h6>Patients Today</h6>
+									<h4>{{ today_patients_count }}</h4>
+								</div>
+								<div class="dashboard-widget-icon">
+									<span class="dash-icon-box"><i class="fa-solid fa-user-clock"></i></span>
+								</div>
+							</div>
+							<div class="dashboard-widget-box">
+								<div class="dashboard-content-info">
+									<h6>Appointments Today</h6>
+									<h4>{{ today_appointments_count }}</h4>
+								</div>
+								<div class="dashboard-widget-icon">
+									<span class="dash-icon-box"><i class="fa-solid fa-calendar-days"></i></span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-xl-8 d-flex">
+						<div class="dashboard-card w-100">
+							<div class="dashboard-card-head">
+								<div class="header-title">
+									<h5>Weekly Overview</h5>
+								</div>
+								<div class="chart-create-date">
+									<h6>Last 7 Days</h6>
+								</div>
+							</div>
+							<div class="dashboard-card-body">
+								<div id="weekly-appointments-chart" style="min-height:280px;"></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="col-xl-8 d-flex">
+						<div class="dashboard-card w-100">
+							<div class="dashboard-card-head">
+								<div class="header-title">
+									<h5>Pending Requests
+										{% if pending_count %}
+											<span class="badge bg-warning ms-2">{{ pending_count }}</span>
+										{% endif %}
+									</h5>
+								</div>
+							</div>
+							<div class="dashboard-card-body">
+								<div class="table-responsive">
+									<table class="table dashboard-table appoint-table">
+										<tbody>
+											{% for apt in pending_appointments %}
+											<tr>
+												<td>
+													<div class="patient-info-profile">
+														<a href="#" class="table-avatar">
+															<img src="{{ apt.patient.profile_image_url }}" alt="{{ apt.patient.display_name }}">
+														</a>
+														<div class="patient-name-info">
+															<span>#APT{{ apt.id }}</span>
+															<h5><a href="#">{{ apt.first_name }} {{ apt.last_name }}</a></h5>
+														</div>
+													</div>
+												</td>
+												<td>
+													<div class="appointment-date-created">
+														<h6>{{ apt.appointment_date|date:"d M Y h:i A" }}</h6>
+														<span class="badge table-badge">
+															{% if apt.reason %}{{ apt.reason|truncatewords:3 }}{% else %}General{% endif %}
+														</span>
+													</div>
+												</td>
+												<td>
+													<div class="apponiment-actions d-flex align-items-center gap-2">
+														<form method="post" action="{% url 'Doctors:accept_appointment' apt.id %}" class="d-inline">
+															{% csrf_token %}
+															<button type="submit" class="btn btn-sm btn-success" title="Accept">
+																<i class="fa-solid fa-check"></i>
+															</button>
+														</form>
+														<button type="button" class="btn btn-sm btn-danger" title="Reject" data-bs-toggle="modal" data-bs-target="#rejectModal{{ apt.id }}">
+															<i class="fa-solid fa-xmark"></i>
+														</button>
+													</div>
+												</td>
+											</tr>
+
+											<!-- Reject Modal -->
+											<div class="modal fade" id="rejectModal{{ apt.id }}" tabindex="-1" aria-hidden="true">
+												<div class="modal-dialog modal-dialog-centered">
+													<div class="modal-content">
+														<form method="post" action="{% url 'Doctors:reject_appointment' apt.id %}">
+															{% csrf_token %}
+															<div class="modal-header">
+																<h5 class="modal-title">Reject Appointment</h5>
+																<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+															</div>
+															<div class="modal-body">
+																<p class="mb-2">Rejecting appointment with <strong>{{ apt.first_name }} {{ apt.last_name }}</strong> on <strong>{{ apt.appointment_date|date:"d M Y h:i A" }}</strong></p>
+																<div class="mb-3">
+																	<label class="form-label">Reason (optional)</label>
+																	<textarea name="cancel_reason" class="form-control" rows="3" placeholder="Provide a reason for rejecting..."></textarea>
+																</div>
+															</div>
+															<div class="modal-footer">
+																<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+																<button type="submit" class="btn btn-danger">Reject Appointment</button>
+															</div>
+														</form>
+													</div>
+												</div>
+											</div>
+											{% empty %}
+											<tr>
+												<td colspan="3" class="text-center text-muted py-4">
+													<i class="fa-solid fa-check-circle mb-2" style="font-size:24px;color:#28a745;"></i>
+													<p class="mb-0">No pending requests. All caught up!</p>
+												</td>
+											</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ---- Status Donut Chart ---- -->
+					<div class="col-xl-4 d-flex">
+						<div class="dashboard-card w-100">
+							<div class="dashboard-card-head">
+								<div class="header-title">
+									<h5>Appointment Status</h5>
+								</div>
+							</div>
+							<div class="dashboard-card-body d-flex align-items-center justify-content-center">
+								<div id="status-donut-chart" style="min-height:250px;width:100%;"></div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ---- Upcoming Appointment ---- -->
+					<div class="col-xl-7 d-flex">
+						<div class="dashboard-main-col w-100">
+							<div class="upcoming-appointment-card">
+								<div class="title-card">
+									<h5>Upcoming Appointment</h5>
+								</div>
+								{% if upcoming_appointment %}
+								<div class="upcoming-patient-info">
+									<div class="info-details">
+										<span class="img-avatar">
+											<img src="{{ upcoming_appointment.patient.profile_image_url }}" alt="{{ upcoming_appointment.patient.display_name }}">
+										</span>
+										<div class="name-info">
+											<span>#APT{{ upcoming_appointment.id }}</span>
+											<h6>{{ upcoming_appointment.first_name }} {{ upcoming_appointment.last_name }}</h6>
+										</div>
+									</div>
+									<div class="date-details">
+										<span>{% if upcoming_appointment.reason %}{{ upcoming_appointment.reason|truncatewords:3 }}{% else %}General Visit{% endif %}</span>
+										<h6>{{ upcoming_appointment.appointment_date|date:"d M Y, h:i A" }}</h6>
+									</div>
+								</div>
+								{% else %}
+								<div class="upcoming-patient-info">
+									<div class="text-center w-100 py-3">
+										<p class="text-muted mb-0">No upcoming appointments.</p>
+									</div>
+								</div>
+								{% endif %}
+							</div>
+
+							<!-- Recent Appointments -->
+							<div class="dashboard-card w-100">
+								<div class="dashboard-card-head">
+									<div class="header-title">
+										<h5>Recent Appointments</h5>
+									</div>
+								</div>
+								<div class="dashboard-card-body">
+									<div class="table-responsive">
+										<table class="table dashboard-table">
+											<tbody>
+												{% for apt in recent_appointments %}
+												<tr>
+													<td>
+														<div class="patient-info-profile">
+															<a href="#" class="table-avatar">
+																<img src="{{ apt.patient.profile_image_url }}" alt="{{ apt.patient.display_name }}">
+															</a>
+															<div class="patient-name-info">
+																<span>#APT{{ apt.id }}</span>
+																<h5><a href="#">{{ apt.first_name }} {{ apt.last_name }}</a></h5>
+															</div>
+														</div>
+													</td>
+													<td>
+														<div class="appointment-date-created">
+															<h6>{{ apt.appointment_date|date:"d M Y" }}</h6>
+														</div>
+													</td>
+													<td>
+														{% if apt.status == 'pending' %}
+															<span class="badge bg-warning-light">Pending</span>
+														{% elif apt.status == 'upcoming' %}
+															<span class="badge bg-info-light">Upcoming</span>
+														{% elif apt.status == 'completed' %}
+															<span class="badge bg-success-light">Completed</span>
+														{% elif apt.status == 'cancelled' %}
+															<span class="badge bg-danger-light">Cancelled</span>
+														{% endif %}
+													</td>
+												</tr>
+												{% empty %}
+												<tr>
+													<td colspan="3" class="text-center text-muted py-4">
+														<p class="mb-0">No appointments yet.</p>
+													</td>
+												</tr>
+												{% endfor %}
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ---- Notifications + Availability ---- -->
+					<div class="col-xl-5 d-flex">
+						<div class="d-flex flex-column w-100 gap-4">
+
+							<!-- Notifications -->
+							<div class="dashboard-card w-100">
+								<div class="dashboard-card-head">
+									<div class="header-title">
+										<h5>Notifications
+											{% if unread_count %}
+												<span class="badge bg-danger ms-2">{{ unread_count }}</span>
+											{% endif %}
+										</h5>
+									</div>
+								</div>
+								<div class="dashboard-card-body">
+									<div class="table-responsive">
+										<table class="table dashboard-table">
+											<tbody>
+												{% for notif in notifications %}
+												<tr class="{% if not notif.is_read %}table-active{% endif %}">
+													<td>
+														<div class="table-noti-info">
+															<div class="table-noti-icon {% if notif.notification_type == 'appointment' %}color-blue{% elif notif.notification_type == 'cancellation' %}color-red{% elif notif.notification_type == 'review' %}color-yellow{% else %}color-violet{% endif %}">
+																{% if notif.notification_type == 'appointment' %}
+																	<i class="fa-solid fa-calendar-check"></i>
+																{% elif notif.notification_type == 'cancellation' %}
+																	<i class="fa-solid fa-calendar-xmark"></i>
+																{% elif notif.notification_type == 'review' %}
+																	<i class="fa-solid fa-star"></i>
+																{% else %}
+																	<i class="fa-solid fa-bell"></i>
+																{% endif %}
+															</div>
+															<div class="table-noti-message">
+																<h6>{{ notif.title }}</h6>
+																<p class="mb-1" style="font-size:13px;color:#6c757d;">{{ notif.message|truncatewords:12 }}</p>
+																<span class="message-time">{{ notif.created_at|timesince }} ago</span>
+															</div>
+														</div>
+													</td>
+													<td style="width:40px;vertical-align:middle;">
+														{% if not notif.is_read %}
+														<form method="post" action="{% url 'Doctors:mark_notification_read' notif.id %}" class="d-inline">
+															{% csrf_token %}
+															<button type="submit" class="btn btn-sm btn-outline-primary" title="Mark as read" style="padding:2px 6px;">
+																<i class="fa-solid fa-check" style="font-size:10px;"></i>
+															</button>
+														</form>
+														{% endif %}
+													</td>
+												</tr>
+												{% empty %}
+												<tr>
+													<td colspan="2" class="text-center text-muted py-4">
+														<i class="fa-solid fa-bell-slash mb-2" style="font-size:24px;"></i>
+														<p class="mb-0">No notifications.</p>
+													</td>
+												</tr>
+												{% endfor %}
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+
+							<!-- My Availability -->
+							<div class="dashboard-card w-100">
+								<div class="dashboard-card-head">
+									<div class="header-title">
+										<h5>My Availability</h5>
+									</div>
+									<div class="card-view-link">
+										<a href="{% url 'Doctors:doctor_available_timings' %}">Manage</a>
+									</div>
+								</div>
+								<div class="dashboard-card-body">
+									{% if time_slots %}
+										{% regroup time_slots by get_day_display as slots_by_day %}
+										{% for day_group in slots_by_day %}
+										<div class="clinic-available {% if forloop.last %}mb-0{% endif %}">
+											<div class="clinic-head">
+												<div class="clinic-info">
+													<h6>{{ day_group.grouper }}</h6>
+												</div>
+											</div>
+											<div class="available-time">
+												<ul>
+													{% for slot in day_group.list %}
+													<li>{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}</li>
+													{% endfor %}
+												</ul>
+											</div>
+										</div>
+										{% endfor %}
+									{% else %}
+										<div class="text-center py-4">
+											<i class="fa-solid fa-clock mb-2" style="font-size:24px;color:#6c757d;"></i>
+											<p class="text-muted mb-2">No time slots configured.</p>
+											<a href="{% url 'Doctors:doctor_available_timings' %}" class="btn btn-sm btn-primary">Add Time Slots</a>
+										</div>
+									{% endif %}
+									{% if doctor.consultation_fee %}
+									<div class="mt-3 pt-3 border-top">
+										<div class="d-flex justify-content-between align-items-center">
+											<span class="text-muted">Consultation Fee</span>
+											<strong class="text-primary">Rs. {{ doctor.consultation_fee }}</strong>
+										</div>
+									</div>
+									{% endif %}
+								</div>
+							</div>
+
+						</div>
+					</div>
+
+					<!-- ---- Recent Patients ---- -->
+					<div class="col-12">
+						<div class="dashboard-card w-100">
+							<div class="dashboard-card-head">
+								<div class="header-title">
+									<h5>Recent Patients</h5>
+								</div>
+							</div>
+							<div class="dashboard-card-body">
+								<div class="d-flex recent-patient-grid-boxes">
+									{% for patient in recent_patients %}
+									<div class="recent-patient-grid">
+										<a href="#" class="patient-img">
+											<img src="{{ patient.profile_image_url }}" alt="{{ patient.display_name }}">
+										</a>
+										<h5><a href="#">{{ patient.display_name }}</a></h5>
+										<span>Patient ID : {{ patient.unique_identifier }}</span>
+									</div>
+									{% empty %}
+									<div class="text-center w-100 py-3">
+										<p class="text-muted mb-0">No patients yet.</p>
+									</div>
+									{% endfor %}
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+			<!-- /Main Content -->
+
+		</div>
+	</div>
+</div>
+<!-- /Page Content -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+	// Weekly Appointments Bar Chart
+	if (document.querySelector('#weekly-appointments-chart')) {
+		var weeklyOptions = {
+			chart: {
+				type: 'bar',
+				height: 280,
+				toolbar: { show: false },
+				fontFamily: 'inherit',
+			},
+			series: [
+				{
+					name: 'Appointments',
+					data: {{ chart_appointment_data|safe }}
+				},
+				{
+					name: 'Patients',
+					data: {{ chart_patient_data|safe }}
+				}
+			],
+			xaxis: {
+				categories: {{ chart_labels|safe }}
+			},
+			colors: ['#316dff', '#02bfff'],
+			plotOptions: {
+				bar: {
+					borderRadius: 6,
+					columnWidth: '50%',
+				}
+			},
+			dataLabels: { enabled: false },
+			legend: {
+				position: 'top',
+				horizontalAlign: 'right',
+			},
+			grid: {
+				borderColor: '#f1f1f1',
+				strokeDashArray: 4,
+			},
+			tooltip: {
+				theme: 'light',
+			}
+		};
+		new ApexCharts(document.querySelector('#weekly-appointments-chart'), weeklyOptions).render();
+	}
+
+	// Status Donut Chart
+	if (document.querySelector('#status-donut-chart')) {
+		var completed = {{ status_completed }};
+		var upcoming = {{ status_upcoming }};
+		var cancelled = {{ status_cancelled }};
+		var pending = {{ status_pending }};
+		var total = completed + upcoming + cancelled + pending;
+
+		var donutOptions = {
+			chart: {
+				type: 'donut',
+				height: 250,
+				fontFamily: 'inherit',
+			},
+			series: total > 0 ? [completed, upcoming, pending, cancelled] : [1],
+			labels: total > 0 ? ['Completed', 'Upcoming', 'Pending', 'Cancelled'] : ['No Data'],
+			colors: total > 0 ? ['#28a745', '#17a2b8', '#ffc107', '#dc3545'] : ['#e9ecef'],
+			legend: {
+				position: 'bottom',
+				fontSize: '13px',
+			},
+			dataLabels: {
+				enabled: total > 0,
+			},
+			plotOptions: {
+				pie: {
+					donut: {
+						size: '60%',
+						labels: {
+							show: true,
+							total: {
+								show: true,
+								label: 'Total',
+								formatter: function() { return total; }
+							}
+						}
+					}
+				}
+			},
+			tooltip: {
+				enabled: total > 0,
+			},
+			responsive: [{
+				breakpoint: 576,
+				options: {
+					chart: { height: 200 },
+					legend: { fontSize: '11px' }
+				}
+			}]
+		};
+		new ApexCharts(document.querySelector('#status-donut-chart'), donutOptions).render();
+	}
+});
+</script>
+{% endblock %}

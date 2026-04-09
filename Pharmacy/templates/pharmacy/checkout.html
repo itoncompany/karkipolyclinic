@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout - {{ site_info.site_name }}{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar-two">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <h2 class="breadcrumb-title">Checkout</h2>
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Pharmacy:pharmacy-home' %}">Pharmacy</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Pharmacy:cart' %}">Cart</a></li>
+                        <li class="breadcrumb-item active">Checkout</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header"><h5 class="mb-0">Shipping Information</h5></div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">First Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone <span class="text-danger">*</span></label>
+                                    <input type="tel" name="phone" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Shipping Address <span class="text-danger">*</span></label>
+                                <textarea name="shipping_address" class="form-control" rows="3" required placeholder="Enter your full shipping address..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Order Notes (Optional)</label>
+                                <textarea name="order_notes" class="form-control" rows="2" placeholder="Special delivery instructions..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h5 class="mb-0">Payment Method</h5></div>
+                        <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" value="credit_card" id="payCard" checked>
+                                <label class="form-check-label" for="payCard"><i class="fas fa-credit-card me-1"></i>Credit/Debit Card</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" value="paypal" id="payPaypal">
+                                <label class="form-check-label" for="payPaypal"><i class="fab fa-paypal me-1"></i>PayPal</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header"><h5 class="mb-0">Order Summary</h5></div>
+                        <div class="card-body">
+                            {% for item in cart.items.all %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ item.product.name }} x {{ item.quantity }}</span>
+                                <strong>NPR {{ item.subtotal }}</strong>
+                            </div>
+                            {% endfor %}
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="h6">Total</span>
+                                <strong class="h6 text-primary">NPR {{ cart.total }}</strong>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-check me-1"></i>Place Order
+                            </button>
+                            <a href="{% url 'Pharmacy:cart' %}" class="btn btn-outline-secondary w-100 mt-2">Back to Cart</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

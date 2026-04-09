@@ -1,0 +1,701 @@
+{% extends "admins/_admin_layout.html" %}
+
+{% block admin_page_actions %}
+<div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'Admins:management-list' 'patients' %}" class="btn btn-light">
+        <i class="fa-solid fa-user-injured me-2"></i>Patients
+    </a>
+    <a href="{% url 'Admins:management-list' 'doctors' %}" class="btn btn-light">
+        <i class="fa-solid fa-user-doctor me-2"></i>Doctors
+    </a>
+    <a href="{% url 'Admins:management-list' 'nurses' %}" class="btn btn-light">
+        <i class="fa-solid fa-user-nurse me-2"></i>Nurses
+    </a>
+    <a href="{% url 'Admins:management-list' 'staff-members' %}" class="btn btn-light">
+        <i class="fa-solid fa-users-gear me-2"></i>Staff
+    </a>
+    <a href="{% url 'Admins:management-list' 'appointments' %}" class="btn btn-light">
+        <i class="fa-solid fa-calendar-check me-2"></i>Appointments
+    </a>
+    <a href="{% url 'Admins:management-create' 'appointments' %}" class="btn btn-outline-light">
+        <i class="fa-solid fa-plus me-2"></i>New Doctor Ticket
+    </a>
+</div>
+{% endblock %}
+
+{% block admin_page_content %}
+<div class="row g-4 mb-4">
+    {% for card in stats_cards %}
+        <div class="col-sm-6 col-lg-4 col-xxl-3">
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon accent-{{ card.accent }}">
+                    <i class="{{ card.icon }}"></i>
+                </div>
+                <div class="text-muted small mb-2">{{ card.label }}</div>
+                <h3 class="mb-0">{{ card.value }}</h3>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="admin-panel mb-4">
+    <div class="admin-section-head">
+        <div>
+            <h3>Clinical Flowboard</h3>
+            <p class="text-muted mb-0">Run patient flow, admissions, staffing, and doctor tickets from one hospital command screen.</p>
+        </div>
+        <div class="admin-section-tools">
+            <a href="{% url 'Admins:management-list' 'appointments' %}" class="btn btn-sm btn-outline-primary">All Tickets</a>
+            <a href="{% url 'Admins:management-list' 'appointments' %}?status=pending" class="btn btn-sm btn-outline-warning">Pending Queue</a>
+            <a href="{% url 'Admins:management-list' 'appointments' %}?patient_type=emergency" class="btn btn-sm btn-outline-danger">Emergency Queue</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <div class="admin-grid-2">
+                {% for card in hospital_summary_cards %}
+                    <div class="admin-summary-card">
+                        <div class="text-muted small mb-2">{{ card.label }}</div>
+                        <h4 class="mb-1">{{ card.value }}</h4>
+                        <div class="small text-muted">{{ card.meta }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="admin-section-head mt-4">
+                <div>
+                    <h4>Visit Mix</h4>
+                    <p class="text-muted mb-0">OPD, emergency, IPD, and bed readiness at a glance.</p>
+                </div>
+            </div>
+            <div class="admin-grid-2">
+                {% for card in visit_mix_cards %}
+                    <div class="admin-summary-card">
+                        <div class="text-muted small mb-2">{{ card.label }}</div>
+                        <h4 class="mb-1">{{ card.value }}</h4>
+                        <div class="small text-muted">{{ card.subtext }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="admin-section-head mt-4">
+                <div>
+                    <h4>Operational Snapshot</h4>
+                    <p class="text-muted mb-0">Appointments, lab, pharmacy, and publishing activity on the same board.</p>
+                </div>
+            </div>
+            <div class="admin-inline-metrics">
+                {% for metric in operational_cards %}
+                    <div class="metric">
+                        <div class="text-muted small mb-2">{{ metric.label }}</div>
+                        <h4 class="mb-0">{{ metric.value }}</h4>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-4">
+                <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                    <span>Bed Occupancy</span>
+                    <span>{{ occupied_beds_count }} occupied / {{ available_beds_count }} available</span>
+                </div>
+                <div class="admin-progress">
+                    <div class="admin-progress-bar" style="width: {{ occupancy_rate }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="admin-side-stack">
+                <div class="admin-soft-panel">
+                    <div class="admin-section-head">
+                        <div>
+                            <h4>Ticket Channels</h4>
+                            <p class="text-muted mb-0">Jump straight into OPD, emergency, or follow-up doctor queues.</p>
+                        </div>
+                    </div>
+                    <div class="admin-lane-grid">
+                        {% for lane in ticket_lane_cards %}
+                            <div class="admin-lane-card accent-border-{{ lane.accent }}">
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                    <div class="admin-stat-icon accent-{{ lane.accent }} mb-0">
+                                        <i class="{{ lane.icon }}"></i>
+                                    </div>
+                                    <span class="admin-nav-badge">{{ lane.value }}</span>
+                                </div>
+                                <h5 class="mb-2">{{ lane.title }}</h5>
+                                <p class="small text-muted mb-3">{{ lane.description }}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{{ lane.list_url }}" class="btn btn-sm btn-outline-primary">Open List</a>
+                                    <a href="{{ lane.secondary_url }}" class="btn btn-sm btn-primary">{{ lane.secondary_label }}</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="admin-soft-panel">
+                    <div class="admin-section-head">
+                        <div>
+                            <h4>Revenue Snapshot</h4>
+                            <p class="text-muted mb-0">Paid and pending billing totals for the hospital desk.</p>
+                        </div>
+                    </div>
+                    <div class="admin-inline-metrics">
+                        {% for metric in finance_cards %}
+                            <div class="metric">
+                                <div class="text-muted small mb-2">{{ metric.label }}</div>
+                                <h4 class="mb-0">
+                                    {% if "Revenue" in metric.label or "Amount" in metric.label %}
+                                        Rs. {{ metric.value }}
+                                    {% else %}
+                                        {{ metric.value }}
+                                    {% endif %}
+                                </h4>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="admin-nav-title">Invoice Status</div>
+                        <div class="admin-status-list">
+                            <div class="admin-status-chip">Paid: {{ paid_count }}</div>
+                            <div class="admin-status-chip">Pending: {{ pending_invoice_count }}</div>
+                            <div class="admin-status-chip">Cancelled: {{ cancelled_invoice_count }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="admin-nav-title">Revenue Mix</div>
+                        <div class="admin-status-list">
+                            <div class="admin-status-chip">Appointments: Rs. {{ appointment_revenue }}</div>
+                            <div class="admin-status-chip">Laboratory: Rs. {{ laboratory_revenue }}</div>
+                            <div class="admin-status-chip">Pharmacy: Rs. {{ pharmacy_revenue }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-soft-panel">
+                    <div class="admin-section-head">
+                        <div>
+                            <h4>Workforce Snapshot</h4>
+                            <p class="text-muted mb-0">Coverage across doctors, nurses, staff, communication, and lab.</p>
+                        </div>
+                    </div>
+                    <div class="admin-inline-metrics">
+                        {% for metric in workforce_cards %}
+                            <div class="metric">
+                                <div class="text-muted small mb-2">{{ metric.label }}</div>
+                                <h4 class="mb-1">{{ metric.value }}</h4>
+                                <div class="small text-muted">{{ metric.meta }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="admin-soft-panel">
+                    <div class="admin-section-head">
+                        <div>
+                            <h4>Revenue Trend</h4>
+                            <p class="text-muted mb-0">Paid billing volume over the last 12 months.</p>
+                        </div>
+                    </div>
+                    {% if billing_ready and monthly_values_json != "[]" %}
+                        <div id="admin-revenue-chart" style="min-height: 260px;"></div>
+                    {% elif billing_ready %}
+                        <div class="admin-empty">No paid billing records are available yet for charting.</div>
+                    {% else %}
+                        <div class="admin-empty">Accounting tables are not ready yet, so revenue insights are temporarily unavailable.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-panel mb-4">
+    <div class="admin-section-head">
+        <div>
+            <h3>Hospital Management Hub</h3>
+            <p class="text-muted mb-0">Open the main CRUD sections for patients, doctors, nurses, staff, tickets, beds, and daily hospital operations.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        {% for item in hospital_directory_cards %}
+            <div class="col-md-6 col-xxl-4">
+                <div class="admin-focus-card">
+                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                        <div class="admin-stat-icon accent-{{ item.accent }} mb-0">
+                            <i class="{{ item.icon }}"></i>
+                        </div>
+                        <span class="admin-nav-badge">{{ item.count }}</span>
+                    </div>
+                    <div class="text-muted small mb-2">{{ item.metric_label }}</div>
+                    <h4 class="mb-3">{{ item.metric }}</h4>
+                    <h5 class="h6 mb-2">{{ item.title }}</h5>
+                    <p class="small text-muted mb-3">{{ item.description }}</p>
+                    <div class="admin-highlight-list mb-3">
+                        {% for highlight in item.highlights %}
+                            <span class="admin-highlight-pill">{{ highlight.label }}: {{ highlight.value }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ item.list_url }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                        {% if item.can_create %}
+                            <a href="{{ item.add_url }}" class="btn btn-sm btn-primary">{{ item.action_label }}</a>
+                        {% else %}
+                            <span class="badge bg-light text-dark align-self-center">Single record</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="admin-panel h-100">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Patient Registry</h4>
+                    <p class="text-muted mb-0">Latest patient records with quick edit access.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'patients' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{% url 'Admins:management-create' 'patients' %}" class="btn btn-sm btn-primary">Add Patient</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Blood</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in recent_patients %}
+                            <tr>
+                                <td data-label="Patient">
+                                    {{ patient.display_name }}
+                                    <div class="text-muted small">ID: {{ patient.unique_identifier }}</div>
+                                </td>
+                                <td data-label="Blood">{{ patient.blood_type|default:"-" }}</td>
+                                <td data-label="Contact">{{ patient.phone_number|default:"-" }}</td>
+                                <td data-label="Status"><span class="badge {% if patient.is_active %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">{% if patient.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'patients' patient.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="admin-empty">No patient records are available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="admin-panel h-100">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Doctor Directory</h4>
+                    <p class="text-muted mb-0">Doctor availability, appointment load, and quick profile management.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'doctors' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{% url 'Admins:management-create' 'doctors' %}" class="btn btn-sm btn-primary">Add Doctor</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Designation</th>
+                            <th>Availability</th>
+                            <th>Appointments</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in recent_doctors %}
+                            <tr>
+                                <td data-label="Doctor">
+                                    {{ doctor.full_name }}
+                                    <div class="text-muted small">ID: {{ doctor.unique_identifier }}</div>
+                                </td>
+                                <td data-label="Designation">{{ doctor.designation|default:"General Doctor" }}</td>
+                                <td data-label="Availability"><span class="badge {% if doctor.availability == 'available' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">{{ doctor.get_availability_display }}</span></td>
+                                <td data-label="Appointments">{{ doctor.appointment_volume }}</td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'doctors' doctor.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="admin-empty">No doctor profiles are available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="admin-panel h-100">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Nurse Station</h4>
+                    <p class="text-muted mb-0">Ward assignment, duty shift, and nurse status management.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'nurses' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{% url 'Admins:management-create' 'nurses' %}" class="btn btn-sm btn-primary">Add Nurse</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Nurse</th>
+                            <th>Ward</th>
+                            <th>Shift</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nurse in recent_nurses %}
+                            <tr>
+                                <td data-label="Nurse">
+                                    {{ nurse.full_name }}
+                                    <div class="text-muted small">ID: {{ nurse.employee_id }}</div>
+                                </td>
+                                <td data-label="Ward">{{ nurse.assigned_ward|default:"Unassigned" }}</td>
+                                <td data-label="Shift">{{ nurse.get_shift_display }}</td>
+                                <td data-label="Status"><span class="badge {% if nurse.status == 'on_duty' %}bg-success-subtle text-success{% elif nurse.status == 'leave' %}bg-warning-subtle text-warning{% else %}bg-secondary-subtle text-secondary{% endif %}">{{ nurse.get_status_display }}</span></td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'nurses' nurse.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="admin-empty">No nurse records are available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="admin-panel h-100">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Support Staff Desk</h4>
+                    <p class="text-muted mb-0">Front desk, billing, laboratory, and operations staff management.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'staff-members' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{% url 'Admins:management-create' 'staff-members' %}" class="btn btn-sm btn-primary">Add Staff</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Staff</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Shift</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in recent_staff_members %}
+                            <tr>
+                                <td data-label="Staff">
+                                    {{ staff.full_name }}
+                                    <div class="text-muted small">ID: {{ staff.employee_id }}</div>
+                                </td>
+                                <td data-label="Department">{{ staff.department }}</td>
+                                <td data-label="Role">{{ staff.role_title }}</td>
+                                <td data-label="Shift">{{ staff.get_shift_display }}</td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'staff-members' staff.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="admin-empty">No staff records are available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="admin-panel">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Doctor Appointment Tickets</h4>
+                    <p class="text-muted mb-0">Patient tickets with direct OPD, emergency, and status visibility.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'appointments' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{% url 'Admins:management-list' 'appointments' %}?patient_type=opd" class="btn btn-sm btn-outline-info">OPD</a>
+                    <a href="{% url 'Admins:management-list' 'appointments' %}?patient_type=emergency" class="btn btn-sm btn-outline-danger">Emergency</a>
+                    <a href="{% url 'Admins:management-create' 'appointments' %}" class="btn btn-sm btn-primary">Create Ticket</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Visit Type</th>
+                            <th>Status</th>
+                            <th>Schedule</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in recent_appointments %}
+                            <tr>
+                                <td data-label="Patient">
+                                    {{ appointment.display_subject_name }}
+                                    <div class="text-muted small">ID: {{ appointment.patient_unique_id }}{% if appointment.display_ward_name %} | {{ appointment.display_ward_name }}{% endif %}</div>
+                                </td>
+                                <td data-label="Doctor">{{ appointment.doctor.full_name|default:appointment.doctor }}</td>
+                                <td data-label="Visit Type"><span class="badge {% if appointment.patient_type == 'emergency' %}bg-danger-subtle text-danger{% elif appointment.patient_type == 'opd' %}bg-primary-subtle text-primary{% else %}bg-info-subtle text-info{% endif %}">{{ appointment.get_patient_type_display }}</span></td>
+                                <td data-label="Status"><span class="badge bg-light text-dark">{{ appointment.get_status_display }}</span></td>
+                                <td data-label="Schedule">{{ appointment.appointment_date|date:"d M Y, h:i A" }}</td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'appointments' appointment.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="admin-empty">No appointments are available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="admin-panel h-100">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Current Admissions</h4>
+                    <p class="text-muted mb-0">Active bed allotments and inpatient occupancy details.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'bed-allotments' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{% url 'Admins:management-create' 'bed-allotments' %}" class="btn btn-sm btn-primary">Add Admission</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Bed</th>
+                            <th>Ward</th>
+                            <th>Admitted</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for admission in current_admissions %}
+                            <tr>
+                                <td data-label="Patient">{{ admission.patient_name }}</td>
+                                <td data-label="Bed">{{ admission.bed.bed_number }}</td>
+                                <td data-label="Ward">{{ admission.bed.ward.name }}</td>
+                                <td data-label="Admitted">{{ admission.allotment_date|date:"d M Y, h:i A" }}</td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'bed-allotments' admission.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="admin-empty">No active admissions are recorded right now.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="admin-panel h-100">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Recent Lab Bookings</h4>
+                    <p class="text-muted mb-0">Diagnostics requested by patients across hospital services.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'lab-bookings' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{% url 'Admins:management-create' 'lab-bookings' %}" class="btn btn-sm btn-primary">Add Booking</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_lab_bookings %}
+                            <tr>
+                                <td data-label="Booking">{{ booking.booking_id }}</td>
+                                <td data-label="Patient">{{ booking.patient.display_name|default:booking.patient }}</td>
+                                <td data-label="Status"><span class="badge bg-light text-dark">{{ booking.get_status_display }}</span></td>
+                                <td data-label="Total">Rs. {{ booking.total_amount }}</td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'lab-bookings' booking.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="admin-empty">No lab bookings are available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="admin-panel h-100">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Recent Invoices</h4>
+                    <p class="text-muted mb-0">Billing activity connected to appointments, lab, and pharmacy.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if billing_ready %}
+                            {% for invoice in recent_invoices %}
+                                <tr>
+                                    <td data-label="Invoice">{{ invoice.invoice_number }}</td>
+                                    <td data-label="Patient">{{ invoice.patient.display_name|default:invoice.patient }}</td>
+                                    <td data-label="Status"><span class="badge bg-light text-dark">{{ invoice.get_payment_status_display }}</span></td>
+                                    <td data-label="Total">Rs. {{ invoice.total_amount }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4" class="admin-empty">No billing records are available yet.</td></tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr><td colspan="4" class="admin-empty">Accounting tables are not ready yet.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="admin-panel">
+            <div class="admin-section-head">
+                <div>
+                    <h4>Recent Contact Messages</h4>
+                    <p class="text-muted mb-0">Latest messages submitted from the hospital website.</p>
+                </div>
+                <div class="admin-section-tools">
+                    <a href="{% url 'Admins:management-list' 'contact-messages' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table admin-table-stack">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Service</th>
+                            <th>Read</th>
+                            <th>Received</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for message in recent_contact_messages %}
+                            <tr>
+                                <td data-label="Name">{{ message.name }}</td>
+                                <td data-label="Service">{{ message.service|default:"General" }}</td>
+                                <td data-label="Read"><span class="badge {% if message.is_read %}bg-success-subtle text-success{% else %}bg-warning-subtle text-warning{% endif %}">{% if message.is_read %}Read{% else %}Unread{% endif %}</span></td>
+                                <td data-label="Received">{{ message.created_at|date:"d M Y, h:i A" }}</td>
+                                <td class="text-end" data-label="Action">
+                                    <a href="{% url 'Admins:management-edit' 'contact-messages' message.pk %}" class="btn btn-sm btn-outline-primary">Open</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="admin-empty">No contact messages have arrived yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block admin_page_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (document.querySelector('#admin-revenue-chart') && {{ monthly_values_json|default:"[]"|safe }}.length) {
+        new ApexCharts(document.querySelector('#admin-revenue-chart'), {
+            chart: {
+                type: 'area',
+                height: 260,
+                toolbar: { show: false }
+            },
+            series: [{
+                name: 'Revenue',
+                data: {{ monthly_values_json|safe }}
+            }],
+            xaxis: {
+                categories: {{ monthly_labels_json|safe }}
+            },
+            stroke: {
+                curve: 'smooth',
+                width: 3
+            },
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.35,
+                    opacityTo: 0.05,
+                    stops: [0, 100]
+                }
+            },
+            colors: ['#1c6fb8'],
+            dataLabels: { enabled: false },
+            grid: {
+                borderColor: '#eef3f8',
+                strokeDashArray: 4
+            }
+        }).render();
+    }
+});
+</script>
+{% endblock %}

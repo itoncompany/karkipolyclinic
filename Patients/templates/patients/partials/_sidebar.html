@@ -1,0 +1,84 @@
+{% load static %}
+<div class="col-lg-4 col-xl-3 theiaStickySidebar">
+	<div class="profile-sidebar patient-sidebar profile-sidebar-new">
+		<div class="widget-profile pro-widget-content">
+			<div class="profile-info-widget">
+				<a href="{% url 'Patients:patient_dashboard' %}" class="booking-doc-img">
+					{% if current_profile and current_profile.profile_image %}
+					<img src="{{ current_profile.profile_image.url }}"
+						alt="{{ user.first_name }} {{ user.last_name }}" class="avatar-img rounded-3">
+					{% else %}
+					<img src="{% static 'assets/img/doctors-dashboard/profile-06.jpg' %}"
+						alt="{{ user.first_name }} {{ user.last_name }}" class="avatar-img rounded-3">
+					{% endif %}
+				</a>
+				<div class="profile-det-info">
+					<h3><a href="{% url 'Patients:patient_dashboard' %}">{{ user.first_name }} {{ user.last_name }}</a></h3>
+					<div class="patient-details">
+						<h5 class="mb-0">
+							{{ user_role|default:'Patient'|capfirst }} ID : {% if current_profile %}{{ current_profile.unique_id }}{% else %}PT000000{% endif %}</h5>
+					</div>
+					{% if patients %}
+					<span>{{ patients.gender|capfirst }} <i class="fa-solid fa-circle"></i>
+						{{ patients.age }} years old</span>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="dashboard-widget">
+			<nav class="dashboard-menu">
+				<ul>
+					<li{% if sidebar_active == 'dashboard' %} class="active"{% endif %}>
+						<a href="{% url 'Patients:patient_dashboard' %}">
+							<i class="fa-solid fa-gauge"></i>
+							<span>Dashboard</span>
+						</a>
+					</li>
+					<li{% if sidebar_active == 'appointments' %} class="active"{% endif %}>
+						<a href="{% url 'Patients:patient_appointment' %}">
+							<i class="fa-solid fa-calendar-check"></i>
+							<span>My Appointments</span>
+						</a>
+					</li>
+					<li{% if sidebar_active == 'favourites' %} class="active"{% endif %}>
+						<a href="{% url 'Patients:patient_favourite_doctors' %}">
+							<i class="fa-solid fa-heart"></i>
+							<span>Favourites</span>
+						</a>
+					</li>
+					<li{% if sidebar_active == 'medical_records' %} class="active"{% endif %}>
+						<a href="{% url 'Patients:medical_records' %}">
+							<i class="fa-solid fa-file-medical"></i>
+							<span>Medical Records</span>
+						</a>
+					</li>
+					<li{% if sidebar_active == 'billing' %} class="active"{% endif %}>
+						<a href="{% url 'Accounting:patient-invoices' %}">
+							<i class="fa-solid fa-file-invoice-dollar"></i>
+							<span>Billing Reports</span>
+						</a>
+					</li>
+					
+					<li{% if sidebar_active == 'vitals' %} class="active"{% endif %}>
+						<a href="{% url 'Patients:medical_details' %}">
+							<i class="fa-solid fa-heart-pulse"></i>
+							<span>Vitals</span>
+						</a>
+					</li>
+					<li{% if sidebar_active == 'settings' %} class="active"{% endif %}>
+						<a href="{% url 'Patients:patient_profile_settings' %}">
+							<i class="fa-solid fa-gear"></i>
+							<span>Settings</span>
+						</a>
+					</li>
+					<li>
+						<a href="{% url 'Authentications:logout' %}">
+							<i class="fa-solid fa-right-from-bracket"></i>
+							<span>Logout</span>
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+	</div>
+</div>

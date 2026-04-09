@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Lab Report - {{ booking.booking_id }} - {{ site_info.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-header {
+        border-bottom: 3px double #333;
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+    }
+    .report-table th {
+        background-color: #f8f9fa;
+        font-size: 0.85rem;
+    }
+    .report-table td {
+        font-size: 0.85rem;
+        padding: 5px 10px;
+    }
+    .report-section-title {
+        background-color: #e9ecef;
+        padding: 8px 15px;
+        font-weight: bold;
+        border-left: 4px solid #0d6efd;
+        margin: 20px 0 10px;
+    }
+    .flag-high { color: #dc3545; font-weight: bold; }
+    .flag-low { color: #fd7e14; font-weight: bold; }
+    .flag-critical { color: #dc3545; font-weight: bold; background-color: #fff3cd; }
+    .report-footer {
+        border-top: 2px solid #333;
+        padding-top: 15px;
+        margin-top: 30px;
+    }
+    @media print {
+        .no-print { display: none !important; }
+        .card { border: none !important; box-shadow: none !important; }
+    }
+</style>
+{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar-two no-print">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <h2 class="breadcrumb-title">Lab Report</h2>
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Laboratory:lab-home' %}">Laboratory</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Laboratory:my-bookings' %}">Bookings</a></li>
+                        <li class="breadcrumb-item active">Report</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <!-- Actions -->
+        <div class="row mb-3 no-print">
+            <div class="col-12 text-end">
+                <button onclick="window.print()" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-print me-1"></i>Print
+                </button>
+                {% if report.report_file %}
+                <a href="{% url 'Laboratory:download-report' booking.booking_id %}" class="btn btn-primary">
+                    <i class="fas fa-download me-1"></i>Download PDF
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <!-- Report Header -->
+                <div class="report-header text-center">
+                    <h4>{{ site_info.site_name|default:"Karki Polyclinic" }}</h4>
+                    <p class="text-muted mb-1">{{ site_info.address|default:"" }}</p>
+                    <h5 class="text-primary">LABORATORY REPORT</h5>
+                </div>
+
+                <!-- Patient Info -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <table class="table table-sm table-borderless mb-0">
+                            <tr><td><strong>S.N./MRN:</strong></td><td>{{ report.serial_number|default:"-" }}</td></tr>
+                            <tr><td><strong>Patient Name:</strong></td><td>{{ booking.patient_name }}</td></tr>
+                            <tr><td><strong>Age:</strong></td><td>{{ booking.patient_age|default:"-" }}</td></tr>
+                            <tr><td><strong>Gender:</strong></td><td>{{ booking.patient_gender|default:"-" }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm table-borderless mb-0">
+                            <tr><td><strong>Report Date:</strong></td><td>{{ report.report_date }}</td></tr>
+                            <tr><td><strong>Booking ID:</strong></td><td>{{ booking.booking_id }}</td></tr>
+                            <tr><td><strong>Address:</strong></td><td>{{ report.patient_address|default:"-" }}</td></tr>
+                            <tr><td><strong>Referred By:</strong></td><td>{{ report.referred_by|default:"-" }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CBC Results -->
+                {% if cbc %}
+                <div class="report-section-title">COMPLETE BLOOD CELLS (CBC)</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th><th>Reference Range</th></tr></thead>
+                    <tbody>
+                        {% if cbc.hb %}<tr><td>HB</td><td>{{ cbc.hb }}</td><td>{{ cbc.hb_reference }}</td></tr>{% endif %}
+                        {% if cbc.tlc %}<tr><td>TLC</td><td>{{ cbc.tlc }}</td><td>{{ cbc.tlc_reference }}</td></tr>{% endif %}
+                        {% if cbc.neutrophils %}<tr><td>Neutrophils</td><td>{{ cbc.neutrophils }}</td><td>{{ cbc.neutrophils_reference }}</td></tr>{% endif %}
+                        {% if cbc.lymphocytes %}<tr><td>Lymphocytes</td><td>{{ cbc.lymphocytes }}</td><td>{{ cbc.lymphocytes_reference }}</td></tr>{% endif %}
+                        {% if cbc.monocytes %}<tr><td>Monocytes</td><td>{{ cbc.monocytes }}</td><td>{{ cbc.monocytes_reference }}</td></tr>{% endif %}
+                        {% if cbc.eosinophils %}<tr><td>Eosinophils</td><td>{{ cbc.eosinophils }}</td><td>{{ cbc.eosinophils_reference }}</td></tr>{% endif %}
+                        {% if cbc.basophils %}<tr><td>Basophils</td><td>{{ cbc.basophils }}</td><td>{{ cbc.basophils_reference }}</td></tr>{% endif %}
+                        {% if cbc.pcv %}<tr><td>PCV</td><td>{{ cbc.pcv }}</td><td>{{ cbc.pcv_reference }}</td></tr>{% endif %}
+                        {% if cbc.rbc_count %}<tr><td>RBC Count</td><td>{{ cbc.rbc_count }}</td><td>{{ cbc.rbc_count_reference }}</td></tr>{% endif %}
+                        {% if cbc.mcv %}<tr><td>MCV</td><td>{{ cbc.mcv }}</td><td>{{ cbc.mcv_reference }}</td></tr>{% endif %}
+                        {% if cbc.mch %}<tr><td>MCH</td><td>{{ cbc.mch }}</td><td>{{ cbc.mch_reference }}</td></tr>{% endif %}
+                        {% if cbc.mchc %}<tr><td>MCHC</td><td>{{ cbc.mchc }}</td><td>{{ cbc.mchc_reference }}</td></tr>{% endif %}
+                        {% if cbc.platelet_count %}<tr><td>Platelet Count</td><td>{{ cbc.platelet_count }}</td><td>{{ cbc.platelet_count_reference }}</td></tr>{% endif %}
+                        {% if cbc.bt %}<tr><td>BT (Bleeding Time)</td><td>{{ cbc.bt }}</td><td>{{ cbc.bt_reference }}</td></tr>{% endif %}
+                        {% if cbc.ct %}<tr><td>CT (Clotting Time)</td><td>{{ cbc.ct }}</td><td>{{ cbc.ct_reference }}</td></tr>{% endif %}
+                        {% if cbc.pt %}<tr><td>PT (Prothrombin Time)</td><td>{{ cbc.pt }}</td><td>{{ cbc.pt_reference }}</td></tr>{% endif %}
+                        {% if cbc.esr %}<tr><td>ESR</td><td>{{ cbc.esr }}</td><td>{{ cbc.esr_reference }}</td></tr>{% endif %}
+                        {% if cbc.blood_sugar_f %}<tr><td>Blood Sugar (F)</td><td>{{ cbc.blood_sugar_f }}</td><td>{{ cbc.blood_sugar_f_reference }}</td></tr>{% endif %}
+                        {% if cbc.blood_sugar_pp %}<tr><td>Blood Sugar (PP)</td><td>{{ cbc.blood_sugar_pp }}</td><td>{{ cbc.blood_sugar_pp_reference }}</td></tr>{% endif %}
+                        {% if cbc.blood_sugar_r %}<tr><td>Blood Sugar (R)</td><td>{{ cbc.blood_sugar_r }}</td><td>{{ cbc.blood_sugar_r_reference }}</td></tr>{% endif %}
+                        {% if cbc.serum_calcium %}<tr><td>Serum Calcium</td><td>{{ cbc.serum_calcium }}</td><td>{{ cbc.serum_calcium_reference }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- Renal Function Test -->
+                {% if renal %}
+                <div class="report-section-title">RENAL FUNCTION TEST</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th><th>Reference Range</th></tr></thead>
+                    <tbody>
+                        {% if renal.uric_acid %}<tr><td>Uric Acid</td><td>{{ renal.uric_acid }}</td><td>{{ renal.uric_acid_reference }}</td></tr>{% endif %}
+                        {% if renal.blood_urea %}<tr><td>Blood Urea</td><td>{{ renal.blood_urea }}</td><td>{{ renal.blood_urea_reference }}</td></tr>{% endif %}
+                        {% if renal.ser_creatinine %}<tr><td>Ser. Creatinine</td><td>{{ renal.ser_creatinine }}</td><td>{{ renal.ser_creatinine_reference }}</td></tr>{% endif %}
+                        {% if renal.na_plus %}<tr><td>Na+</td><td>{{ renal.na_plus }}</td><td>{{ renal.na_plus_reference }}</td></tr>{% endif %}
+                        {% if renal.k_plus %}<tr><td>K+</td><td>{{ renal.k_plus }}</td><td>{{ renal.k_plus_reference }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- LFT -->
+                {% if lft %}
+                <div class="report-section-title">LIVER FUNCTION TEST (LFT)</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th><th>Reference Range</th></tr></thead>
+                    <tbody>
+                        {% if lft.total_serum_bilirubin %}<tr><td>Total Serum Bilirubin</td><td>{{ lft.total_serum_bilirubin }}</td><td>{{ lft.total_serum_bilirubin_reference }}</td></tr>{% endif %}
+                        {% if lft.direct_bilirubin %}<tr><td>Direct Bilirubin</td><td>{{ lft.direct_bilirubin }}</td><td>{{ lft.direct_bilirubin_reference }}</td></tr>{% endif %}
+                        {% if lft.indirect_bilirubin %}<tr><td>Indirect Bilirubin</td><td>{{ lft.indirect_bilirubin }}</td><td>{{ lft.indirect_bilirubin_reference }}</td></tr>{% endif %}
+                        {% if lft.sgot_ast %}<tr><td>SGOT/AST</td><td>{{ lft.sgot_ast }}</td><td>{{ lft.sgot_ast_reference }}</td></tr>{% endif %}
+                        {% if lft.sgpt_alt %}<tr><td>SGPT/ALT</td><td>{{ lft.sgpt_alt }}</td><td>{{ lft.sgpt_alt_reference }}</td></tr>{% endif %}
+                        {% if lft.alp %}<tr><td>ALP</td><td>{{ lft.alp }}</td><td>{{ lft.alp_reference }}</td></tr>{% endif %}
+                        {% if lft.serum_albumin %}<tr><td>Serum Albumin</td><td>{{ lft.serum_albumin }}</td><td>{{ lft.serum_albumin_reference }}</td></tr>{% endif %}
+                        {% if lft.total_protein %}<tr><td>Total Protein</td><td>{{ lft.total_protein }}</td><td>{{ lft.total_protein_reference }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- Lipid Profile -->
+                {% if lipid %}
+                <div class="report-section-title">LIPID PROFILE</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th><th>Reference Range</th></tr></thead>
+                    <tbody>
+                        {% if lipid.total_cholesterol %}<tr><td>Total Cholesterol</td><td>{{ lipid.total_cholesterol }}</td><td>{{ lipid.total_cholesterol_reference }}</td></tr>{% endif %}
+                        {% if lipid.hdl %}<tr><td>HDL</td><td>{{ lipid.hdl }}</td><td>{{ lipid.hdl_reference }}</td></tr>{% endif %}
+                        {% if lipid.triglycerides %}<tr><td>Triglycerides</td><td>{{ lipid.triglycerides }}</td><td>{{ lipid.triglycerides_reference }}</td></tr>{% endif %}
+                        {% if lipid.ldl %}<tr><td>LDL</td><td>{{ lipid.ldl }}</td><td>{{ lipid.ldl_reference }}</td></tr>{% endif %}
+                        {% if lipid.vldl %}<tr><td>VLDL</td><td>{{ lipid.vldl }}</td><td>{{ lipid.vldl_reference }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% if lipid.ldl_note %}
+                <p class="small text-muted"><em>{{ lipid.ldl_note }}</em></p>
+                {% endif %}
+                {% endif %}
+
+                <!-- Serology -->
+                {% if serology %}
+                <div class="report-section-title">SEROLOGY</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th><th>Reference</th></tr></thead>
+                    <tbody>
+                        {% if serology.blood_grouping %}<tr><td>Blood Grouping</td><td>{{ serology.blood_grouping }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.vdrl %}<tr><td>VDRL</td><td>{{ serology.vdrl }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.retro %}<tr><td>Retro</td><td>{{ serology.retro }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.hbsag %}<tr><td>HBsAg</td><td>{{ serology.hbsag }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.hcv %}<tr><td>HCV</td><td>{{ serology.hcv }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.crp %}<tr><td>CRP</td><td>{{ serology.crp }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.ra_factor %}<tr><td>RA Factor</td><td>{{ serology.ra_factor }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.aso_titre %}<tr><td>ASO Titre</td><td>{{ serology.aso_titre }}</td><td>{{ serology.aso_titre_reference }}</td></tr>{% endif %}
+                        {% if serology.h_pylori %}<tr><td>H. Pylori</td><td>{{ serology.h_pylori }}</td><td>-</td></tr>{% endif %}
+                        {% if serology.typhoid_igg_igm %}<tr><td>Typhoid (IgG/IgM)</td><td>{{ serology.typhoid_igg_igm }}</td><td>-</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- Dengue -->
+                {% if dengue %}
+                <div class="report-section-title">DENGUE TEST</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th></tr></thead>
+                    <tbody>
+                        {% if dengue.ns1 %}<tr><td>NS1</td><td>{{ dengue.ns1 }}</td></tr>{% endif %}
+                        {% if dengue.igm %}<tr><td>IgM</td><td>{{ dengue.igm }}</td></tr>{% endif %}
+                        {% if dengue.igg %}<tr><td>IgG</td><td>{{ dengue.igg }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- Widal -->
+                {% if widal %}
+                <div class="report-section-title">WIDAL TEST</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th><th>Reference</th></tr></thead>
+                    <tbody>
+                        {% if widal.s_typhi_o %}<tr><td>S. typhi (O)</td><td>{{ widal.s_typhi_o }}</td><td>{{ widal.s_typhi_o_reference }}</td></tr>{% endif %}
+                        {% if widal.s_typhi_h %}<tr><td>S. typhi (H)</td><td>{{ widal.s_typhi_h }}</td><td>{{ widal.s_typhi_h_reference }}</td></tr>{% endif %}
+                        {% if widal.s_paratyphi_ah %}<tr><td>S. paratyphi (AH)</td><td>{{ widal.s_paratyphi_ah }}</td><td>{{ widal.s_paratyphi_ah_reference }}</td></tr>{% endif %}
+                        {% if widal.s_paratyphi_bh %}<tr><td>S. paratyphi (BH)</td><td>{{ widal.s_paratyphi_bh }}</td><td>{{ widal.s_paratyphi_bh_reference }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- UPT -->
+                {% if upt and upt.upt %}
+                <div class="report-section-title">UPT (Urine Pregnancy Test)</div>
+                <table class="table table-bordered table-sm report-table">
+                    <tbody><tr><td>UPT</td><td>{{ upt.upt }}</td></tr></tbody>
+                </table>
+                {% endif %}
+
+                <!-- Urine R/E -->
+                {% if urine %}
+                <div class="report-section-title">URINE R/E</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th></tr></thead>
+                    <tbody>
+                        {% if urine.color %}<tr><td>Color</td><td>{{ urine.color }}</td></tr>{% endif %}
+                        {% if urine.transparency %}<tr><td>Transparency</td><td>{{ urine.transparency }}</td></tr>{% endif %}
+                        {% if urine.reaction %}<tr><td>Reaction</td><td>{{ urine.reaction }}</td></tr>{% endif %}
+                        {% if urine.sugar %}<tr><td>Sugar</td><td>{{ urine.sugar }}</td></tr>{% endif %}
+                        {% if urine.albumin %}<tr><td>Albumin</td><td>{{ urine.albumin }}</td></tr>{% endif %}
+                        {% if urine.phosphates %}<tr><td>Phosphates</td><td>{{ urine.phosphates }}</td></tr>{% endif %}
+                        {% if urine.pus_cells %}<tr><td>Pus Cells</td><td>{{ urine.pus_cells }}</td></tr>{% endif %}
+                        {% if urine.rbc %}<tr><td>RBC</td><td>{{ urine.rbc }}</td></tr>{% endif %}
+                        {% if urine.epithelial_cells %}<tr><td>Epithelial Cells</td><td>{{ urine.epithelial_cells }}</td></tr>{% endif %}
+                        {% if urine.casts %}<tr><td>Casts</td><td>{{ urine.casts }}</td></tr>{% endif %}
+                        {% if urine.ketone_bodies %}<tr><td>Ketone Bodies</td><td>{{ urine.ketone_bodies }}</td></tr>{% endif %}
+                        {% if urine.mantoux %}<tr><td>Mantoux</td><td>{{ urine.mantoux }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- Stool R/E -->
+                {% if stool %}
+                <div class="report-section-title">STOOL R/E</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th></tr></thead>
+                    <tbody>
+                        {% if stool.color %}<tr><td>Color</td><td>{{ stool.color }}</td></tr>{% endif %}
+                        {% if stool.consistency %}<tr><td>Consistency</td><td>{{ stool.consistency }}</td></tr>{% endif %}
+                        {% if stool.mucus %}<tr><td>Mucus</td><td>{{ stool.mucus }}</td></tr>{% endif %}
+                        {% if stool.blood %}<tr><td>Blood</td><td>{{ stool.blood }}</td></tr>{% endif %}
+                        {% if stool.rbc %}<tr><td>RBC</td><td>{{ stool.rbc }}</td></tr>{% endif %}
+                        {% if stool.pus_cells %}<tr><td>Pus Cells</td><td>{{ stool.pus_cells }}</td></tr>{% endif %}
+                        {% if stool.macrophages %}<tr><td>Macrophages</td><td>{{ stool.macrophages }}</td></tr>{% endif %}
+                        {% if stool.cyst_of_protozoa %}<tr><td>Cyst of Protozoa</td><td>{{ stool.cyst_of_protozoa }}</td></tr>{% endif %}
+                        {% if stool.ova_of_helminthes %}<tr><td>Ova of Helminthes</td><td>{{ stool.ova_of_helminthes }}</td></tr>{% endif %}
+                        {% if stool.reducing_substances %}<tr><td>Reducing Substances</td><td>{{ stool.reducing_substances }}</td></tr>{% endif %}
+                        {% if stool.occult_blood %}<tr><td>Occult Blood</td><td>{{ stool.occult_blood }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- Other Tests -->
+                {% if other_tests %}
+                <div class="report-section-title">OTHER TESTS</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th></tr></thead>
+                    <tbody>
+                        {% if other_tests.sputum_for_afb %}<tr><td>Sputum for AFB</td><td>{{ other_tests.sputum_for_afb }}</td></tr>{% endif %}
+                        {% if other_tests.mp_microscopy %}<tr><td>MP Microscopy</td><td>{{ other_tests.mp_microscopy }}</td></tr>{% endif %}
+                        {% if other_tests.mp_antigen %}<tr><td>MP Antigen</td><td>{{ other_tests.mp_antigen }}</td></tr>{% endif %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                <!-- Extra Results -->
+                {% if extra_results %}
+                {% for section_name, results in extra_results.items %}
+                <div class="report-section-title">{{ section_name|upper }}</div>
+                <table class="table table-bordered table-sm report-table">
+                    <thead><tr><th>Investigation</th><th>Result</th><th>Unit</th><th>Reference</th><th>Flag</th></tr></thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr class="{% if r.flag == 'high' %}flag-high{% elif r.flag == 'low' %}flag-low{% elif r.flag == 'critical' %}flag-critical{% endif %}">
+                            <td>{{ r.investigation }}</td>
+                            <td>{{ r.result }}</td>
+                            <td>{{ r.unit }}</td>
+                            <td>{{ r.reference }}</td>
+                            <td>{{ r.get_flag_display }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endfor %}
+                {% endif %}
+
+                <!-- Clinical Notes -->
+                {% if report.clinical_notes %}
+                <div class="alert alert-info mt-4">
+                    <strong>*Please Correlate with Clinical Findings*</strong><br>
+                    {{ report.clinical_notes }}
+                </div>
+                {% endif %}
+
+                <!-- Report Footer -->
+                <div class="report-footer">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <p class="mb-1"><strong>Tested By</strong></p>
+                            <p>{{ report.tested_by|default:"-" }}</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <p class="mb-1"><strong>Verified By</strong></p>
+                            <p>{{ report.verified_by|default:"-" }}</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            {% if report.signature %}
+                            <img src="{{ report.signature.url }}" alt="Signature" style="max-height:60px;">
+                            {% endif %}
+                            <p class="mb-0"><strong>Signature</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

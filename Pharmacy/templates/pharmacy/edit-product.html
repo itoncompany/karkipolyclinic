@@ -1,0 +1,215 @@
+{% extends "pharmacy/base.html" %}
+{% load static %}
+{% block title %}Edit Product{% endblock %}
+{% block main_content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+	<div class="content container-fluid">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<div class="row">
+				<div class="col-sm-12">
+					<h3 class="page-title">Edit Product</h3>
+				</div>
+			</div>
+		</div>
+		<!-- /Page Header -->
+
+		{% if messages %}
+		<div class="row">
+			<div class="col-sm-12">
+				{% for message in messages %}
+				<div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+					{{ message }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+		{% endif %}
+
+		<div class="row">
+			<div class="col-sm-12">
+				<div class="card">
+					<div class="card-body custom-edit-service">
+
+						<form method="post" enctype="multipart/form-data" autocomplete="off" id="update_service">
+							{% csrf_token %}
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Product Name<span class="text-danger">*</span></label>
+											{{ form.name }}
+										</div>
+									</div>
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Category <span class="text-danger">*</span></label>
+											{{ form.category }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Manufacturer</label>
+											{{ form.manufacturer }}
+										</div>
+									</div>
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Applied For</label>
+											{{ form.applied_for }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Price<span class="text-danger">*</span></label>
+											{{ form.price }}
+										</div>
+									</div>
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Original Price (for Discount calculation)</label>
+											{{ form.original_price }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Stock Quantity<span class="text-danger">*</span></label>
+											{{ form.stock_quantity }}
+										</div>
+									</div>
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">In Stock</label>
+											{{ form.in_stock }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Manufacture Date</label>
+											{{ form.manufacture_date }}
+										</div>
+									</div>
+									<div class="col-lg-6">
+										<div class="mb-3">
+											<label class="mb-2">Expiry Date</label>
+											{{ form.expiry_date }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-12">
+										<div class="mb-3">
+											<label class="mb-2">Description</label>
+											{{ form.description }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-12">
+										<div class="mb-3">
+											<label class="mb-2">Highlights</label>
+											{{ form.highlights }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-12">
+										<div class="mb-3">
+											<label class="mb-2">Administration Instructions</label>
+											{{ form.administration_instructions }}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-12">
+										<div class="service-upload">
+											<i class="fas fa-cloud-upload-alt"></i>
+											<span>Upload Main Product Image *</span>
+											{{ form.image }}
+										</div>
+										{% if product.image %}
+										<div class="mt-2">
+											<img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-height: 100px;">
+											<small class="d-block text-muted">Current image</small>
+										</div>
+										{% endif %}
+									</div>
+								</div>
+							</div>
+
+							<div class="service-fields mb-3">
+								<div class="row">
+									<div class="col-lg-12">
+										<label class="mb-2">Product Gallery (Additional Images)</label>
+										{{ formset.management_form }}
+										<div class="row">
+											{% for image_form in formset %}
+											<div class="col-md-4 mb-3">
+												<div class="upload-images p-2 border">
+													{{ image_form.id }}
+													{{ image_form.image }}
+													{% if image_form.instance.pk %}
+													<div class="mt-2">
+														<img src="{{ image_form.instance.image.url }}" alt="Gallery image" style="max-height: 80px;">
+														<div><small class="text-danger">Delete?</small> {{ image_form.DELETE }}</div>
+													</div>
+													{% endif %}
+												</div>
+											</div>
+											{% endfor %}
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="submit-section">
+								<button class="btn btn-primary submit-btn" type="submit" name="form_submit" value="submit">Update</button>
+								<a href="{% url 'Pharmacy:products' %}" class="btn btn-secondary ms-2">Cancel</a>
+							</div>
+						</form>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+<!-- /Page Wrapper -->
+{% endblock %}

@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Available Timings{% endblock %}
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="/"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Doctor</li>
+						<li class="breadcrumb-item active">Available Timings</li>
+					</ol>
+					<h2 class="breadcrumb-title">Available Timings</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content doctor-content">
+	<div class="container">
+
+		<div class="row">
+			<div class="col-lg-4 col-xl-3 theiaStickySidebar">
+
+				<!-- Profile Sidebar -->
+				<div class="profile-sidebar doctor-sidebar profile-sidebar-new">
+					{% include 'doctors/partials/_profile_header.html' %}
+					<div class="dashboard-widget">
+						{% with sidebar_active='timings' %}{% include 'doctors/partials/_sidebar.html' %}{% endwith %}
+					</div>
+				</div>
+				<!-- /Profile Sidebar -->
+
+			</div>
+
+			<div class="col-lg-8 col-xl-9">
+
+				<div class="dashboard-header">
+					<h3>Available Timings</h3>
+				</div>
+
+				{% if messages %}
+					{% for message in messages %}
+						<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+							{{ message }}
+							<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+						</div>
+					{% endfor %}
+				{% endif %}
+
+				<div class="card custom-card">
+					<div class="card-body">
+						<div class="card-header">
+							<h3>Select Available Slots</h3>
+						</div>
+
+						<!-- Day Tabs -->
+						<div class="available-tab">
+							<label class="form-label">Select Available days</label>
+							<ul class="nav">
+								<li>
+									<a href="#" class="active" data-bs-toggle="tab" data-bs-target="#monday-slot">Monday</a>
+								</li>
+								<li>
+									<a href="#" data-bs-toggle="tab" data-bs-target="#tuesday-slot">Tuesday</a>
+								</li>
+								<li>
+									<a href="#" data-bs-toggle="tab" data-bs-target="#wednesday-slot">Wednesday</a>
+								</li>
+								<li>
+									<a href="#" data-bs-toggle="tab" data-bs-target="#thursday-slot">Thursday</a>
+								</li>
+								<li>
+									<a href="#" data-bs-toggle="tab" data-bs-target="#friday-slot">Friday</a>
+								</li>
+								<li>
+									<a href="#" data-bs-toggle="tab" data-bs-target="#saturday-slot">Saturday</a>
+								</li>
+								<li>
+									<a href="#" data-bs-toggle="tab" data-bs-target="#sunday-slot">Sunday</a>
+								</li>
+							</ul>
+						</div>
+
+						<div class="tab-content pt-0">
+
+							<!-- Monday -->
+							<div class="tab-pane active show" id="monday-slot">
+								<div class="slot-box">
+									<div class="slot-header">
+										<h5>Monday</h5>
+										<ul>
+											<li>
+												<a href="#" class="add-slot" data-bs-toggle="modal"
+													data-bs-target="#add_slot_modal" data-day="monday">Add Slots</a>
+											</li>
+											<li>
+												<form method="POST" action="{% url 'Doctors:delete_all_slots' %}" style="display:inline;">
+													{% csrf_token %}
+													<input type="hidden" name="day" value="monday">
+													<button type="submit" class="del-slot btn btn-link text-danger p-0"
+														onclick="return confirm('Delete all Monday slots?')">Delete All</button>
+												</form>
+											</li>
+										</ul>
+									</div>
+									<div class="slot-body">
+										{% for slot in slots_by_day.monday.slots %}
+										<span class="badge bg-light text-dark p-2 m-1 d-inline-flex align-items-center" style="font-size: 14px;">
+											<i class="fa-solid fa-clock me-1"></i>
+											{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}
+											<form method="POST" action="{% url 'Doctors:delete_time_slot' slot.id %}" style="display:inline;" class="ms-2">
+												{% csrf_token %}
+												<button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Delete">
+													<i class="fa-solid fa-xmark"></i>
+												</button>
+											</form>
+										</span>
+										{% empty %}
+										<p class="text-muted">No Slots Available</p>
+										{% endfor %}
+									</div>
+								</div>
+							</div>
+
+							<!-- Tuesday -->
+							<div class="tab-pane fade" id="tuesday-slot">
+								<div class="slot-box">
+									<div class="slot-header">
+										<h5>Tuesday</h5>
+										<ul>
+											<li>
+												<a href="#" class="add-slot" data-bs-toggle="modal"
+													data-bs-target="#add_slot_modal" data-day="tuesday">Add Slots</a>
+											</li>
+											<li>
+												<form method="POST" action="{% url 'Doctors:delete_all_slots' %}" style="display:inline;">
+													{% csrf_token %}
+													<input type="hidden" name="day" value="tuesday">
+													<button type="submit" class="del-slot btn btn-link text-danger p-0"
+														onclick="return confirm('Delete all Tuesday slots?')">Delete All</button>
+												</form>
+											</li>
+										</ul>
+									</div>
+									<div class="slot-body">
+										{% for slot in slots_by_day.tuesday.slots %}
+										<span class="badge bg-light text-dark p-2 m-1 d-inline-flex align-items-center" style="font-size: 14px;">
+											<i class="fa-solid fa-clock me-1"></i>
+											{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}
+											<form method="POST" action="{% url 'Doctors:delete_time_slot' slot.id %}" style="display:inline;" class="ms-2">
+												{% csrf_token %}
+												<button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Delete">
+													<i class="fa-solid fa-xmark"></i>
+												</button>
+											</form>
+										</span>
+										{% empty %}
+										<p class="text-muted">No Slots Available</p>
+										{% endfor %}
+									</div>
+								</div>
+							</div>
+
+							<!-- Wednesday -->
+							<div class="tab-pane fade" id="wednesday-slot">
+								<div class="slot-box">
+									<div class="slot-header">
+										<h5>Wednesday</h5>
+										<ul>
+											<li>
+												<a href="#" class="add-slot" data-bs-toggle="modal"
+													data-bs-target="#add_slot_modal" data-day="wednesday">Add Slots</a>
+											</li>
+											<li>
+												<form method="POST" action="{% url 'Doctors:delete_all_slots' %}" style="display:inline;">
+													{% csrf_token %}
+													<input type="hidden" name="day" value="wednesday">
+													<button type="submit" class="del-slot btn btn-link text-danger p-0"
+														onclick="return confirm('Delete all Wednesday slots?')">Delete All</button>
+												</form>
+											</li>
+										</ul>
+									</div>
+									<div class="slot-body">
+										{% for slot in slots_by_day.wednesday.slots %}
+										<span class="badge bg-light text-dark p-2 m-1 d-inline-flex align-items-center" style="font-size: 14px;">
+											<i class="fa-solid fa-clock me-1"></i>
+											{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}
+											<form method="POST" action="{% url 'Doctors:delete_time_slot' slot.id %}" style="display:inline;" class="ms-2">
+												{% csrf_token %}
+												<button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Delete">
+													<i class="fa-solid fa-xmark"></i>
+												</button>
+											</form>
+										</span>
+										{% empty %}
+										<p class="text-muted">No Slots Available</p>
+										{% endfor %}
+									</div>
+								</div>
+							</div>
+
+							<!-- Thursday -->
+							<div class="tab-pane fade" id="thursday-slot">
+								<div class="slot-box">
+									<div class="slot-header">
+										<h5>Thursday</h5>
+										<ul>
+											<li>
+												<a href="#" class="add-slot" data-bs-toggle="modal"
+													data-bs-target="#add_slot_modal" data-day="thursday">Add Slots</a>
+											</li>
+											<li>
+												<form method="POST" action="{% url 'Doctors:delete_all_slots' %}" style="display:inline;">
+													{% csrf_token %}
+													<input type="hidden" name="day" value="thursday">
+													<button type="submit" class="del-slot btn btn-link text-danger p-0"
+														onclick="return confirm('Delete all Thursday slots?')">Delete All</button>
+												</form>
+											</li>
+										</ul>
+									</div>
+									<div class="slot-body">
+										{% for slot in slots_by_day.thursday.slots %}
+										<span class="badge bg-light text-dark p-2 m-1 d-inline-flex align-items-center" style="font-size: 14px;">
+											<i class="fa-solid fa-clock me-1"></i>
+											{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}
+											<form method="POST" action="{% url 'Doctors:delete_time_slot' slot.id %}" style="display:inline;" class="ms-2">
+												{% csrf_token %}
+												<button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Delete">
+													<i class="fa-solid fa-xmark"></i>
+												</button>
+											</form>
+										</span>
+										{% empty %}
+										<p class="text-muted">No Slots Available</p>
+										{% endfor %}
+									</div>
+								</div>
+							</div>
+
+							<!-- Friday -->
+							<div class="tab-pane fade" id="friday-slot">
+								<div class="slot-box">
+									<div class="slot-header">
+										<h5>Friday</h5>
+										<ul>
+											<li>
+												<a href="#" class="add-slot" data-bs-toggle="modal"
+													data-bs-target="#add_slot_modal" data-day="friday">Add Slots</a>
+											</li>
+											<li>
+												<form method="POST" action="{% url 'Doctors:delete_all_slots' %}" style="display:inline;">
+													{% csrf_token %}
+													<input type="hidden" name="day" value="friday">
+													<button type="submit" class="del-slot btn btn-link text-danger p-0"
+														onclick="return confirm('Delete all Friday slots?')">Delete All</button>
+												</form>
+											</li>
+										</ul>
+									</div>
+									<div class="slot-body">
+										{% for slot in slots_by_day.friday.slots %}
+										<span class="badge bg-light text-dark p-2 m-1 d-inline-flex align-items-center" style="font-size: 14px;">
+											<i class="fa-solid fa-clock me-1"></i>
+											{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}
+											<form method="POST" action="{% url 'Doctors:delete_time_slot' slot.id %}" style="display:inline;" class="ms-2">
+												{% csrf_token %}
+												<button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Delete">
+													<i class="fa-solid fa-xmark"></i>
+												</button>
+											</form>
+										</span>
+										{% empty %}
+										<p class="text-muted">No Slots Available</p>
+										{% endfor %}
+									</div>
+								</div>
+							</div>
+
+							<!-- Saturday -->
+							<div class="tab-pane fade" id="saturday-slot">
+								<div class="slot-box">
+									<div class="slot-header">
+										<h5>Saturday</h5>
+										<ul>
+											<li>
+												<a href="#" class="add-slot" data-bs-toggle="modal"
+													data-bs-target="#add_slot_modal" data-day="saturday">Add Slots</a>
+											</li>
+											<li>
+												<form method="POST" action="{% url 'Doctors:delete_all_slots' %}" style="display:inline;">
+													{% csrf_token %}
+													<input type="hidden" name="day" value="saturday">
+													<button type="submit" class="del-slot btn btn-link text-danger p-0"
+														onclick="return confirm('Delete all Saturday slots?')">Delete All</button>
+												</form>
+											</li>
+										</ul>
+									</div>
+									<div class="slot-body">
+										{% for slot in slots_by_day.saturday.slots %}
+										<span class="badge bg-light text-dark p-2 m-1 d-inline-flex align-items-center" style="font-size: 14px;">
+											<i class="fa-solid fa-clock me-1"></i>
+											{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}
+											<form method="POST" action="{% url 'Doctors:delete_time_slot' slot.id %}" style="display:inline;" class="ms-2">
+												{% csrf_token %}
+												<button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Delete">
+													<i class="fa-solid fa-xmark"></i>
+												</button>
+											</form>
+										</span>
+										{% empty %}
+										<p class="text-muted">No Slots Available</p>
+										{% endfor %}
+									</div>
+								</div>
+							</div>
+
+							<!-- Sunday -->
+							<div class="tab-pane fade" id="sunday-slot">
+								<div class="slot-box">
+									<div class="slot-header">
+										<h5>Sunday</h5>
+										<ul>
+											<li>
+												<a href="#" class="add-slot" data-bs-toggle="modal"
+													data-bs-target="#add_slot_modal" data-day="sunday">Add Slots</a>
+											</li>
+											<li>
+												<form method="POST" action="{% url 'Doctors:delete_all_slots' %}" style="display:inline;">
+													{% csrf_token %}
+													<input type="hidden" name="day" value="sunday">
+													<button type="submit" class="del-slot btn btn-link text-danger p-0"
+														onclick="return confirm('Delete all Sunday slots?')">Delete All</button>
+												</form>
+											</li>
+										</ul>
+									</div>
+									<div class="slot-body">
+										{% for slot in slots_by_day.sunday.slots %}
+										<span class="badge bg-light text-dark p-2 m-1 d-inline-flex align-items-center" style="font-size: 14px;">
+											<i class="fa-solid fa-clock me-1"></i>
+											{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}
+											<form method="POST" action="{% url 'Doctors:delete_time_slot' slot.id %}" style="display:inline;" class="ms-2">
+												{% csrf_token %}
+												<button type="submit" class="btn btn-sm btn-outline-danger border-0 p-0" title="Delete">
+													<i class="fa-solid fa-xmark"></i>
+												</button>
+											</form>
+										</span>
+										{% empty %}
+										<p class="text-muted">No Slots Available</p>
+										{% endfor %}
+									</div>
+								</div>
+							</div>
+
+							<!-- Consultation Fee -->
+							<form method="POST" action="{% url 'Doctors:save_consultation_fee' %}">
+								{% csrf_token %}
+								<div class="form-wrap">
+									<label class="col-form-label">Consultation Fee (Rs.)</label>
+									<input type="number" step="0.01" class="form-control" name="consultation_fee"
+										value="{{ doctor.consultation_fee|default:'' }}">
+								</div>
+								<div class="modal-btn text-end">
+									<a href="{% url 'Doctors:doctor_dashboard' %}" class="btn btn-gray">Cancel</a>
+									<button type="submit" class="btn btn-primary prime-btn">Save Changes</button>
+								</div>
+							</form>
+
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+	</div>
+</div>
+<!-- /Page Content -->
+
+<!-- Add Slot Modal -->
+<div class="modal fade" id="add_slot_modal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Add Time Slot</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+			</div>
+			<form method="POST" action="{% url 'Doctors:add_time_slot' %}">
+				{% csrf_token %}
+				<div class="modal-body">
+					<input type="hidden" name="day" id="slot_day" value="">
+					<div class="form-wrap">
+						<label class="form-label">Day</label>
+						<input type="text" class="form-control" id="slot_day_display" readonly>
+					</div>
+					<div class="form-wrap">
+						<label class="form-label">Start Time <span class="text-danger">*</span></label>
+						<input type="time" class="form-control" name="start_time" required>
+					</div>
+					<div class="form-wrap">
+						<label class="form-label">End Time <span class="text-danger">*</span></label>
+						<input type="time" class="form-control" name="end_time" required>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-gray" data-bs-dismiss="modal">Cancel</button>
+					<button type="submit" class="btn btn-primary prime-btn">Add Slot</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+<!-- /Add Slot Modal -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+	document.querySelectorAll('.add-slot').forEach(function(btn) {
+		btn.addEventListener('click', function() {
+			var day = this.getAttribute('data-day');
+			document.getElementById('slot_day').value = day;
+			document.getElementById('slot_day_display').value = day.charAt(0).toUpperCase() + day.slice(1);
+		});
+	});
+});
+</script>
+
+{% endblock %}

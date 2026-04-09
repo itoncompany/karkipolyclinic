@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Health Packages - {{ site_info.site_name }}{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar-two">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <h2 class="breadcrumb-title">Health Packages</h2>
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Laboratory:lab-home' %}">Laboratory</a></li>
+                        <li class="breadcrumb-item active">Packages</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% if packages %}
+        <div class="row">
+            {% for pkg in packages %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100">
+                    {% if pkg.image %}
+                    <img src="{{ pkg.image.url }}" class="card-img-top" alt="{{ pkg.name }}" style="height:200px;object-fit:cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5>{{ pkg.name }}</h5>
+                        {% if pkg.description %}
+                        <p class="text-muted">{{ pkg.description }}</p>
+                        {% endif %}
+                        <p class="text-muted small"><i class="fas fa-vial me-1"></i>{{ pkg.test_count }} tests included</p>
+
+                        <!-- Tests in package -->
+                        <div class="mb-3">
+                            <strong class="small">Includes:</strong>
+                            <ul class="list-unstyled small text-muted mt-1">
+                                {% for test in pkg.tests.all %}
+                                <li><i class="fas fa-check text-success me-1"></i>{{ test.name }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="h5 text-primary mb-0">NPR {{ pkg.price }}</span>
+                            {% if pkg.original_price %}
+                            <span class="text-muted text-decoration-line-through ms-2">NPR {{ pkg.original_price }}</span>
+                            <span class="badge bg-success ms-2">{{ pkg.discount_percentage }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'Laboratory:add-package-to-cart' pkg.pk %}" class="btn btn-primary w-100">
+                            <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+            <h5>No packages available</h5>
+            <p class="text-muted">Check back later for health packages.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Booking {{ booking.booking_id }} - {{ site_info.site_name }}{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar-two">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <h2 class="breadcrumb-title">Booking Details</h2>
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Laboratory:lab-home' %}">Laboratory</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Laboratory:my-bookings' %}">My Bookings</a></li>
+                        <li class="breadcrumb-item active">{{ booking.booking_id }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Booking Info -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Booking #{{ booking.booking_id }}</h5>
+                        <span class="badge
+                            {% if booking.status == 'completed' %}bg-success
+                            {% elif booking.status == 'cancelled' %}bg-danger
+                            {% elif booking.status == 'processing' %}bg-warning
+                            {% elif booking.status == 'sample_collected' %}bg-info
+                            {% elif booking.status == 'confirmed' %}bg-primary
+                            {% else %}bg-secondary{% endif %} fs-6">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>Patient:</strong> {{ booking.patient_name }}</p>
+                                <p><strong>Age:</strong> {{ booking.patient_age|default:"-" }}</p>
+                                <p><strong>Gender:</strong> {{ booking.patient_gender|default:"-" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Booking Type:</strong> {{ booking.get_booking_type_display }}</p>
+                                <p><strong>Preferred Date:</strong> {{ booking.preferred_date }}</p>
+                                <p><strong>Preferred Time:</strong> {{ booking.preferred_time|default:"-" }}</p>
+                            </div>
+                        </div>
+                        {% if booking.collection_address %}
+                        <p><strong>Collection Address:</strong> {{ booking.collection_address }}</p>
+                        {% endif %}
+                        {% if booking.notes %}
+                        <p><strong>Notes:</strong> {{ booking.notes }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Tests Ordered -->
+                <div class="card mb-4">
+                    <div class="card-header"><h5 class="mb-0">Tests Ordered</h5></div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Test Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for test in booking.tests.all %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ test.name }}</td>
+                                    <td>{{ test.category.get_name_display }}</td>
+                                    <td>NPR {{ test.price }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% if booking.package %}
+                                <tr class="table-info">
+                                    <td>-</td>
+                                    <td><strong>{{ booking.package.name }}</strong> (Package)</td>
+                                    <td>Package</td>
+                                    <td>NPR {{ booking.package.price }}</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                    <td><strong class="text-primary">NPR {{ booking.total_amount }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Report Section -->
+                {% if report %}
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Lab Report</h5>
+                        <span class="badge
+                            {% if report.status == 'ready' or report.status == 'delivered' %}bg-success
+                            {% elif report.status == 'processing' %}bg-warning
+                            {% else %}bg-secondary{% endif %}">
+                            {{ report.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        {% if report.status == 'ready' or report.status == 'delivered' %}
+                        <a href="{% url 'Laboratory:view-report' booking.booking_id %}" class="btn btn-success me-2">
+                            <i class="fas fa-eye me-1"></i>View Full Report
+                        </a>
+                        {% if report.report_file %}
+                        <a href="{% url 'Laboratory:download-report' booking.booking_id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-download me-1"></i>Download PDF
+                        </a>
+                        {% endif %}
+                        {% else %}
+                        <p class="text-muted">Your report is being processed. Please check back later.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">Timeline</h5></div>
+                    <div class="card-body">
+                        <p class="small text-muted"><strong>Booked:</strong> {{ booking.created_at }}</p>
+                        <p class="small text-muted"><strong>Updated:</strong> {{ booking.updated_at }}</p>
+                    </div>
+                </div>
+                <div class="card mt-3">
+                    <div class="card-body text-center">
+                        {% if billing_record %}
+                        <a href="{% url 'Accounting:invoice-detail' billing_record.invoice_number %}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-file-invoice-dollar me-1"></i>View Invoice
+                        </a>
+                        <a href="{% url 'Accounting:download-invoice' billing_record.invoice_number %}" class="btn btn-outline-secondary w-100 mb-2">
+                            <i class="fas fa-download me-1"></i>Download Invoice
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'Laboratory:my-bookings' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Bookings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends "pharmacy/base.html" %}
+{% load static %}
+{% block title %}Profile{% endblock %}
+{% block main_content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+	<div class="content container-fluid">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<div class="row">
+				<div class="col">
+					<h3 class="page-title">Profile</h3>
+					
+				</div>
+			</div>
+		</div>
+		<!-- /Page Header -->
+
+		{% if messages %}
+		<div class="row">
+			<div class="col-sm-12">
+				{% for message in messages %}
+				<div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+					{{ message }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+		{% endif %}
+
+		<div class="row">
+			<div class="col-md-12">
+				<div class="profile-header">
+					<div class="row align-items-center">
+						<div class="col-auto profile-image">
+							<a href="#">
+								{% if pharmacy.image %}
+								<img class="rounded-circle" alt="Pharmacy Image" src="{{ pharmacy.image.url }}" style="width:100px;height:100px;object-fit:cover;">
+								{% else %}
+								<img class="rounded-circle" alt="User Image" src="{% static 'pharmacy/assets/img/profiles/avatar-01.jpg' %}" style="width:100px;height:100px;">
+								{% endif %}
+							</a>
+						</div>
+						<div class="col ml-md-n2 profile-user-info">
+							<h4 class="user-name mb-0">{{ request.user.first_name }} {{ request.user.last_name }}</h4>
+							<h6 class="text-muted">{{ request.user.email }}</h6>
+							<div class="user-Location"><i class="fa-solid fa-location-dot"></i> {{ pharmacy.location|default:"Not set" }}</div>
+							<div class="about-text">{{ pharmacy.name }} - {{ pharmacy.address|default:"No address provided" }}</div>
+						</div>
+						<div class="col-auto profile-btn">
+							<a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#edit_personal_details">
+								Edit
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="profile-menu">
+					<ul class="nav nav-tabs nav-tabs-solid">
+						<li class="nav-item">
+							<a class="nav-link active" data-bs-toggle="tab" href="#per_details_tab">About</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" data-bs-toggle="tab" href="#password_tab">Password</a>
+						</li>
+					</ul>
+				</div>
+
+				<div class="tab-content profile-tab-cont">
+
+					<!-- Personal Details Tab -->
+					<div class="tab-pane fade show active" id="per_details_tab">
+						<div class="row">
+							<div class="col-lg-12">
+								<div class="card">
+									<div class="card-body">
+										<h5 class="card-title d-flex justify-content-between">
+											<span>Personal Details</span>
+											<a class="edit-link" data-bs-toggle="modal" href="#edit_personal_details"><i class="fa fa-edit me-1"></i>Edit</a>
+										</h5>
+										<div class="row">
+											<p class="col-sm-3 text-muted">Name</p>
+											<p class="col-sm-9">{{ request.user.first_name }} {{ request.user.last_name }}</p>
+										</div>
+										<div class="row">
+											<p class="col-sm-3 text-muted">Email</p>
+											<p class="col-sm-9">{{ request.user.email|default:"Not set" }}</p>
+										</div>
+										<div class="row">
+											<p class="col-sm-3 text-muted">Pharmacy Name</p>
+											<p class="col-sm-9">{{ pharmacy.name }}</p>
+										</div>
+										<div class="row">
+											<p class="col-sm-3 text-muted">Phone</p>
+											<p class="col-sm-9">{{ pharmacy.phone|default:"Not set" }}</p>
+										</div>
+										<div class="row">
+											<p class="col-sm-3 text-muted">Location</p>
+											<p class="col-sm-9">{{ pharmacy.location|default:"Not set" }}</p>
+										</div>
+										<div class="row">
+											<p class="col-sm-3 text-muted">Address</p>
+											<p class="col-sm-9 mb-0">{{ pharmacy.address|default:"Not set" }}</p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /Personal Details Tab -->
+
+					<!-- Change Password Tab -->
+					<div id="password_tab" class="tab-pane fade">
+						<div class="card">
+							<div class="card-body">
+								<h5 class="card-title">Change Password</h5>
+								<div class="row">
+									<div class="col-md-10 col-lg-6">
+										<form method="post" action="{% url 'Pharmacy:change-password' %}">
+											{% csrf_token %}
+											<div class="mb-3">
+												<label class="mb-2">Old Password</label>
+												<input type="password" name="old_password" class="form-control" required>
+											</div>
+											<div class="mb-3">
+												<label class="mb-2">New Password</label>
+												<input type="password" name="new_password" class="form-control" required>
+											</div>
+											<div class="mb-3">
+												<label class="mb-2">Confirm Password</label>
+												<input type="password" name="confirm_password" class="form-control" required>
+											</div>
+											<button class="btn btn-primary" type="submit">Save Changes</button>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /Change Password Tab -->
+
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+<!-- /Page Wrapper -->
+
+<!-- Edit Details Modal -->
+<div class="modal fade" id="edit_personal_details" aria-hidden="true" role="dialog">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Personal Details</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+				<form method="post" enctype="multipart/form-data">
+					{% csrf_token %}
+					<div class="row">
+						<div class="col-12 col-sm-6">
+							<div class="mb-3">
+								<label class="mb-2">First Name</label>
+								{{ form.first_name }}
+							</div>
+						</div>
+						<div class="col-12 col-sm-6">
+							<div class="mb-3">
+								<label class="mb-2">Last Name</label>
+								{{ form.last_name }}
+							</div>
+						</div>
+						<div class="col-12">
+							<div class="mb-3">
+								<label class="mb-2">Email</label>
+								{{ form.email }}
+							</div>
+						</div>
+						<div class="col-12">
+							<div class="mb-3">
+								<label class="mb-2">Pharmacy Name</label>
+								{{ form.name }}
+							</div>
+						</div>
+						<div class="col-12 col-sm-6">
+							<div class="mb-3">
+								<label class="mb-2">Phone</label>
+								{{ form.phone }}
+							</div>
+						</div>
+						<div class="col-12 col-sm-6">
+							<div class="mb-3">
+								<label class="mb-2">Location</label>
+								{{ form.location }}
+							</div>
+						</div>
+						<div class="col-12">
+							<div class="mb-3">
+								<label class="mb-2">Address</label>
+								{{ form.address }}
+							</div>
+						</div>
+						<div class="col-12">
+							<div class="mb-3">
+								<label class="mb-2">Profile Image</label>
+								{{ form.image }}
+							</div>
+						</div>
+					</div>
+					<button type="submit" class="btn btn-primary w-100">Save</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Edit Details Modal -->
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "pharmacy/base.html" %}
+{% load static %}
+{% block title %}Sales{% endblock %}
+{% block main_content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+	<div class="content container-fluid">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<div class="row">
+				<div class="col-12">
+					<h3 class="page-title">Sales</h3>
+					<ul class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'Pharmacy:pharmacy-dashboard' %}">Dashboard</a></li>
+						<li class="breadcrumb-item active">Sales</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<!-- /Page Header -->
+
+		<div class="row">
+			<div class="col-md-12">
+
+				<!-- Sales Table -->
+				<div class="card">
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="datatable table table-hover table-center mb-0">
+								<thead>
+									<tr>
+										<th>Order #</th>
+										<th>Customer</th>
+										<th>Products</th>
+										<th>Total Amount</th>
+										<th>Status</th>
+										<th>Date</th>
+									</tr>
+								</thead>
+								<tbody>
+									{% for order in orders %}
+									<tr>
+										<td>#{{ order.pk }}</td>
+										<td>{{ order.first_name }} {{ order.last_name }}</td>
+										<td>
+											{% for item in order.items.all %}
+												{{ item.product_name }}{% if not forloop.last %}, {% endif %}
+											{% endfor %}
+										</td>
+										<td>रु. {{ order.total_amount }}</td>
+										<td>
+											{% if order.status == 'delivered' %}
+												<span class="badge bg-success">Delivered</span>
+											{% elif order.status == 'pending' %}
+												<span class="badge bg-warning text-dark">Pending</span>
+											{% elif order.status == 'processing' %}
+												<span class="badge bg-info">Processing</span>
+											{% elif order.status == 'shipped' %}
+												<span class="badge bg-primary">Shipped</span>
+											{% elif order.status == 'cancelled' %}
+												<span class="badge bg-danger">Cancelled</span>
+											{% endif %}
+										</td>
+										<td>{{ order.created_at|date:"M d, Y" }}</td>
+									</tr>
+									{% empty %}
+									<tr>
+										<td colspan="6" class="text-center">No sales recorded yet.</td>
+									</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<!-- /Sales Table -->
+
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Wrapper -->
+{% endblock %}

@@ -1,0 +1,536 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Pharmacy Home{% endblock %}
+{% block main_content %}
+<!-- Breadcrumb -->
+
+<!-- Home Banner -->
+<section class="banner-section-thirteen">
+	<div class="container">
+		<div class="row align-items-end">
+			<div class="col-xl-7">
+				<div class="banner-content wow fadeInUp" data-wow-delay="0.2s" data-wow-duration="1s">
+					<h1>Your Trusted <span class="banner-icon"><img
+								src="{% static 'assets/img/icons/banner-icon.svg' %}" alt="icon"
+								class="img-fluid"></span> <span>Online Pharmacy</span></h1>
+					<p>Safe medicines, fast delivery, and professional guidance all in one place. Browse verified products, compare prices, and order essentials from our pharmacy catalog.</p>
+					<div class="banner-btns">
+						<a href="{% url 'Pharmacy:shop-products' %}" class="btn btn-secondary theme-13-btn"><span class="icon"><i
+									class="isax isax-bag-happy"></i></span>Shop Medicines</a>
+						<a href="{% url 'Pharmacy:cart' %}" class="btn btn-white theme-13-btn">
+							<span class="icon"><i class="isax isax-shopping-cart"></i></span>View Cart
+						</a>
+					</div>
+					<div class="row g-4">
+						<div class="col-md-3 col-sm-6 d-flex">
+							<div class="banner-item flex-fill">
+								<div class="banner-icon">
+									<img src="{% static 'assets/img/icons/banner-icon-01.svg' %}" alt="icon"
+										class="img-fluid">
+								</div>
+								<p class="sub-title">Supplements</p>
+							</div>
+						</div>
+						<div class="col-md-3 col-sm-6 d-flex">
+							<div class="banner-item flex-fill">
+								<div class="banner-icon">
+									<img src="{% static 'assets/img/icons/banner-icon-02.svg' %}" alt="icon"
+										class="img-fluid">
+								</div>
+								<p class="sub-title">Diabetes</p>
+							</div>
+						</div>
+						<div class="col-md-3 col-sm-6 d-flex">
+							<div class="banner-item flex-fill">
+								<div class="banner-icon">
+									<img src="{% static 'assets/img/icons/banner-icon-03.svg' %}" alt="icon"
+										class="img-fluid">
+								</div>
+								<p class="sub-title">Cosmetics</p>
+							</div>
+						</div>
+						<div class="col-md-3 col-sm-6 d-flex">
+							<div class="banner-item flex-fill">
+								<div class="banner-icon">
+									<img src="{% static 'assets/img/icons/banner-icon-04.svg' %}" alt="icon"
+										class="img-fluid">
+								</div>
+								<p class="sub-title">Oral Care</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-xl-5">
+				<div class="banner-img wow fadeInUp" data-wow-delay="0.2s" data-wow-duration="1s">
+					<img src="{% static 'assets/img/banner/banner-06.png' %}" class="img-fluid banner-image"
+						alt="banner">
+					<img src="{% static 'assets/img/bg/banner-bg-08.png' %}" alt="icon" class="banner-bg-07">
+				</div>
+			</div>
+		</div>
+		<div class="banner-links">
+			<a href="{% url 'Pharmacy:shop-products' %}">
+				<i class="isax isax-shop"></i>
+			</a>
+			<a href="{% url 'Pharmacy:cart' %}">
+				<i class="isax isax-shopping-cart"></i>
+				{% if cart_count %}
+				<span class="badge">{{ cart_count }}</span>
+				{% endif %}
+			</a>
+			<a href="{% url 'Pharmacy:shop-products' %}">
+				<i class="isax isax-heart"></i>
+			</a>
+			<a href="{% if user_role == 'pharmacist' and dashboard_url %}{{ dashboard_url }}{% else %}{% url 'Authentications:pharmacist_login' %}{% endif %}">
+				<i class="isax isax-user"></i>
+			</a>
+		</div>
+		<h2>Pharmacy</h2>
+	</div>
+
+	<img src="{% static 'assets/img/bg/banner-18.png' %}" alt="bg" class="banner-bg-01">
+	<img src="{% static 'assets/img/bg/banner-19.png' %}" alt="bg" class="banner-bg-02">
+	<img src="{% static 'assets/img/bg/banner-20.png' %}" alt="bg" class="banner-bg-03">
+	<img src="{% static 'assets/img/bg/banner-bg-04.png' %}" alt="bg" class="banner-bg-04">
+	<img src="{% static 'assets/img/bg/banner-bg-05.png' %}" alt="bg" class="banner-bg-05">
+	<img src="{% static 'assets/img/bg/banner-bg-07.png' %}" alt="bg" class="banner-bg-06">
+</section>
+<!-- Home Banner End -->
+
+
+<!-- Health Section Start -->
+<section class="health-section-thirteen section">
+	<div class="container">
+		<div class="section-header section-header-thirteen wow fadeInUp" data-wow-duration="1s">
+			<h2 class="section-title"> Shop by Health Concerns </h2>
+			<a href="{% url 'Pharmacy:shop-products' %}" class="btn theme-12-btn">View All<i class="isax isax-arrow-right-1 ms-2"></i> </a>
+		</div>
+		<!-- start row -->
+		<div class="row g-4">
+
+			<!-- Item 1 -->
+			<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+				<div class="health-item-thirteen wow fadeInUp" data-wow-duration="1s">
+					<div class="health-overlay">
+						<div class="health-icon">
+							<img src="{% static 'assets/img/icons/health-icon-1.svg' %}" alt="health" class="img-fluid icon-1">
+						</div>
+						<div class="shadow-1"></div>
+						<div class="shadow-2"></div>
+					</div>
+					<div class="health-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=general">General Health</a></h3>
+					</div>
+				</div>
+			</div>
+			<!-- Item 2 -->
+			<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+				<div class="health-item-thirteen two wow fadeInUp" data-wow-duration="2s">
+					<div class="health-overlay">
+						<div class="health-icon">
+							<img src="{% static 'assets/img/icons/health-icon-2.svg' %}" alt="health" class="img-fluid icon-1">
+						</div>
+						<div class="shadow-1"></div>
+						<div class="shadow-2"></div>
+					</div>
+					<div class="health-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=family_care">Family Care</a></h3>
+					</div>
+				</div>
+			</div>
+			<!-- Item 3 -->
+			<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+				<div class="health-item-thirteen three wow fadeInUp" data-wow-duration="3s">
+					<div class="health-overlay">
+						<div class="health-icon">
+							<img src="{% static 'assets/img/icons/health-icon-3.svg' %}" alt="health" class="img-fluid icon-1">
+						</div>
+						<div class="shadow-1"></div>
+						<div class="shadow-2"></div>
+					</div>
+					<div class="health-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=heart">Heart Care</a></h3>
+					</div>
+				</div>
+			</div>
+			<!-- Item 4 -->
+			<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+				<div class="health-item-thirteen four wow fadeInUp" data-wow-duration="4s">
+					<div class="health-overlay">
+						<div class="health-icon">
+							<img src="{% static 'assets/img/icons/health-icon-4.svg' %}" alt="health" class="img-fluid icon-1">
+						</div>
+						<div class="shadow-1"></div>
+						<div class="shadow-2"></div>
+					</div>
+					<div class="health-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=ortho">Orthopedic Care</a></h3>
+					</div>
+				</div>
+			</div>
+			<!-- Item 5 -->
+			<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+				<div class="health-item-thirteen five wow fadeInUp" data-wow-duration="5s">
+					<div class="health-overlay">
+						<div class="health-icon">
+							<img src="{% static 'assets/img/icons/health-icon-5.svg' %}" alt="health" class="img-fluid icon-1">
+						</div>
+						<div class="shadow-1"></div>
+						<div class="shadow-2"></div>
+					</div>
+					<div class="health-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=diabetes">Diabetes Care</a></h3>
+					</div>
+				</div>
+			</div>
+			<!-- Item 6 -->
+			<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+				<div class="health-item-thirteen six wow fadeInUp" data-wow-duration="6s">
+					<div class="health-overlay">
+						<div class="health-icon">
+							<img src="{% static 'assets/img/icons/health-icon-6.svg' %}" alt="health" class="img-fluid icon-1">
+						</div>
+						<div class="shadow-1"></div>
+						<div class="shadow-2"></div>
+					</div>
+					<div class="health-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=skin">Skin Care</a></h3>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</section>
+<!-- Services Section End -->
+
+<!-- Slider Section Start -->
+<section class="slider-section slider-section-thirteen wow fadeInUp" data-wow-duration="1s">
+	<div class="horizontal-slide slide-one slide-thirteen bg-primary d-flex" data-direction="left" data-speed="slow">
+		<div class="slide-list d-flex gap-4">
+			<div class="services-slide">
+				<h3>Senior Citizen Discount</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Diabetes Care Packs</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Kids Wellness</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Mental Wellness Month</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Flash Deal: 48 Hrs Only</h3>
+			</div>
+		</div>
+	</div>
+	<div class="horizontal-slide slide-two slide-thirteen two d-flex" data-direction="right" data-speed="slow">
+		<div class="slide-list d-flex gap-4">
+			<div class="services-slide">
+				<h3>Diabetes Care Packs</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Kids Wellness</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Mental Wellness Month</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Flash Deal: 48 Hrs Only</h3>
+			</div>
+			<div class="services-slide">
+				<h3>Senior Citizen Discount</h3>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- Slider Section End -->
+
+<!-- Deals Section Start -->
+<section class="deals-section-thirteen section">
+	<div class="container">
+		<div class="section-header section-header-thirteen wow fadeInUp" data-wow-duration="1s">
+			<h2 class="section-title"> Today's Best Deals for You </h2>
+			<a href="{% url 'Pharmacy:shop-products' %}" class="btn theme-12-btn">View All<i class="isax isax-arrow-right-1 ms-2"></i> </a>
+		</div>
+	</div>
+
+	<div class="deals-slider-thirteen">
+		{% for product in featured_products %}
+			<div class="slide-item">
+				<div class="deals-item-thirteen">
+					<div class="delas-overlay">
+						{% if product.image %}
+							<img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid img-1">
+						{% else %}
+							<img src="{% static 'assets/img/doctors/pills-img-1.png' %}" alt="{{ product.name }}" class="img-fluid img-1">
+						{% endif %}
+						
+						<div class="delas-badge">
+							<div class="d-flex align-items-center gap-2">
+								{% if product.discount_percentage > 0 %}
+									<span class="percent">-{{ product.discount_percentage }}%</span>
+								{% endif %}
+								<span class="text"> 
+									<i class="isax isax-discount-circle me-1"></i> 
+									{{ product.get_category_display }}
+								</span>
+							</div>
+							<button class="favorite"><i class="isax isax-heart"></i></button>
+						</div>
+					</div>
+
+					<div class="deals-content">
+						<div class="title">
+							<h3 class="custom-title">
+								<a href="{% url 'Pharmacy:product-detail' product.pk %}">{{ product.name }}</a>
+							</h3>
+							<p class="description">{% if product.manufacturer %}{{ product.manufacturer }}{% else %}{{ product.pharmacy.name }}{% endif %}</p>
+						</div>
+						<div class="price-item">
+							<h4 class="count-price">
+								NPR {{ product.price }}
+								{% if product.original_price %}
+									<span>NPR {{ product.original_price }}</span>
+								{% endif %}
+							</h4>
+							{% if product.stock_quantity > 0 %}
+							<span class="count">{{ product.stock_quantity }} in stock</span>
+							{% else %}
+							<span class="count text-danger">Out of stock</span>
+							{% endif %}
+						</div>
+					</div>
+
+					<div class="deals-footer">
+						{% if product.stock_quantity > 0 and not product.is_expired %}
+							<a href="{% url 'Pharmacy:add-to-cart' product.pk %}?next={{ request.path|urlencode }}" class="btn theme-12-btn">
+								<i class="isax isax-shopping-cart ms-2"></i>Add to Cart
+							</a>
+						{% else %}
+							<span class="btn btn-secondary disabled">Out of Stock</span>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		{% empty %}
+			<p>No products found.</p>
+		{% endfor %}
+	</div>
+
+</section>
+<!-- Deals Section End -->
+
+<!-- Offers Section Start -->
+<section class="offers-section-thirteen section pt-0">
+	<div class="container">
+
+		<!-- start row -->
+		<div class="row g-4 justify-content-center">
+
+			<!-- Item 1 -->
+			<div class="col-xl-4 col-lg-6 col-md-6 col-sm-6">
+				<div class="offers-item-thirteen wow fadeInUp" data-wow-duration="1s">
+					<h3 class="custom-title">Flat 25% OFF on All Medicines & Supplements</h3>
+					<p>Save instantly on prescription & medicines.</p>
+					<img src="{% static 'assets/img/deals/offer-img-1.png' %}" alt="offer" class="img-fluid img-1">
+					<img src="{% static 'assets/img/deals/shadow-img-1.png' %}" alt="offer" class="img-fluid shadow-1">
+				</div>
+			</div>
+
+			<!-- Item 2 -->
+			<div class="col-xl-4 col-lg-6 col-md-6 col-sm-6">
+				<div class="offers-item-thirteen two wow fadeInUp" data-wow-duration="2s">
+					<h3 class="custom-title">Save 30% on Diabetes Care & Medecines</h3>
+					<p>Glucometers, strips, insulin pens & tablets.</p>
+					<img src="{% static 'assets/img/deals/offer-img-2.png' %}" alt="offer" class="img-fluid img-1">
+					<img src="{% static 'assets/img/deals/shadow-img-2.png' %}" alt="offer" class="img-fluid shadow-1">
+				</div>
+			</div>
+
+			<!-- Item 3 -->
+			<div class="col-xl-4 col-lg-6 col-md-6 col-sm-6">
+				<div class="offers-item-thirteen three wow fadeInUp" data-wow-duration="3s">
+					<h3 class="custom-title">Upto 50% on BabyCare Products</h3>
+					<p>Discounts on soaps, diapers, creams & syrups.</p>
+					<img src="{% static 'assets/img/deals/offer-img-3.png' %}" alt="offer" class="img-fluid img-1">
+					<img src="{% static 'assets/img/deals/shadow-img-3.png' %}" alt="offer" class="img-fluid shadow-1">
+				</div>
+			</div>
+		</div>
+		<!-- enc row -->
+
+	</div>
+</section>
+<!-- Offers Section End -->
+
+<!-- Sales Section Start -->
+<section class="sales-section-thirteen section">
+	<div class="container">
+		<div class="section-header section-header-thirteen wow fadeInUp" data-wow-duration="1s">
+			<div class="sales-header">
+				<h2 class="section-title">Flash Sales</h2>
+				<span class="remaining-time text-dark">Limited products with the best current offers</span>
+			</div>
+			<a href="{% url 'Pharmacy:shop-products' %}" class="btn theme-12-btn">View All<i class="isax isax-arrow-right-1 ms-2"></i> </a>
+		</div>
+
+		<div class="row g-4 justify-content-center">
+			{% for product in flash_sale_products %}
+			<div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+				<div class="deals-item-thirteen wow fadeInUp" data-wow-duration="1s">
+					<div class="delas-overlay">
+						{% if product.image %}
+						<img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid img-1">
+						{% else %}
+						<img src="{% static 'assets/img/doctors/pills-img-1.png' %}" alt="{{ product.name }}" class="img-fluid img-1">
+						{% endif %}
+						<div class="delas-badge">
+							<div class="delas-fav">
+								{% if product.stock_quantity > 0 and not product.is_expired %}
+								<a href="{% url 'Pharmacy:add-to-cart' product.pk %}?next={{ request.path|urlencode }}" class="icon"><i class="isax isax-shopping-cart"></i></a>
+								{% endif %}
+								<a href="{% url 'Pharmacy:product-detail' product.pk %}" class="icon"><i class="isax isax-eye"></i></a>
+							</div>
+						</div>
+					</div>
+					<div class="deals-content">
+						<div class="title">
+							<h3 class="custom-title"><a href="{% url 'Pharmacy:product-detail' product.pk %}">{{ product.name }}</a></h3>
+							<p class="description">{{ product.get_category_display }}</p>
+						</div>
+						<div class="price-item">
+							<h4 class="count-price">NPR {{ product.price }}{% if product.original_price %}<span>NPR {{ product.original_price }}</span>{% endif %}</h4>
+							<span class="count">{{ product.stock_quantity }} available</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			{% empty %}
+			<div class="col-12 text-center">
+				<p>No flash sale products are available right now.</p>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+<!-- Sales Section Start -->
+
+<!-- Products Section Start -->
+<section class="products-section-thirteen section">
+	<div class="container">
+		<div class="section-header section-header-thirteen wow fadeInUp" data-wow-duration="1s">
+			<h2 class="section-title">Trending Products of the Week</h2>
+			<a href="{% url 'Pharmacy:shop-products' %}" class="btn theme-12-btn">View All<i class="isax isax-arrow-right-1 ms-2"></i> </a>
+		</div>
+
+		<div class="row g-4 justify-content-center">
+			{% for product in trending_products %}
+			<div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+				<div class="deals-item-thirteen h-100">
+					<div class="delas-overlay">
+						{% if product.image %}
+						<img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid img-1">
+						{% else %}
+						<img src="{% static 'assets/img/doctors/pills-img-1.png' %}" alt="{{ product.name }}" class="img-fluid img-1">
+						{% endif %}
+						<div class="delas-badge justify-content-end">
+							<span class="text">
+								<i class="isax isax-discount-circle me-1"></i>{{ product.get_category_display }}
+							</span>
+						</div>
+					</div>
+					<div class="deals-content">
+						<div class="title">
+							<h3 class="custom-title"><a href="{% url 'Pharmacy:product-detail' product.pk %}">{{ product.name }}</a></h3>
+							<p class="description">{% if product.manufacturer %}{{ product.manufacturer }}{% else %}{{ product.pharmacy.name }}{% endif %}</p>
+						</div>
+						<div class="price-item">
+							<h4 class="count-price">NPR {{ product.price }}{% if product.original_price %}<span>NPR {{ product.original_price }}</span>{% endif %}</h4>
+							{% if product.stock_quantity > 0 %}
+							<span class="count">{{ product.stock_quantity }} in stock</span>
+							{% else %}
+							<span class="count text-danger">Out of stock</span>
+							{% endif %}
+						</div>
+					</div>
+					<div class="deals-footer">
+						<a href="{% url 'Pharmacy:product-detail' product.pk %}" class="btn btn-outline-primary">View Details</a>
+						{% if product.stock_quantity > 0 and not product.is_expired %}
+						<a href="{% url 'Pharmacy:add-to-cart' product.pk %}?next={{ request.path|urlencode }}" class="btn theme-12-btn"><i class="isax isax-shopping-cart ms-2"></i>Add to Cart</a>
+						{% else %}
+						<span class="btn btn-secondary disabled">Out of Stock</span>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+</section>
+<!-- Products Section Start -->
+
+<!-- Medicines Section Start -->
+<section class="medicines-section-thirteen section pt-0">
+	<div class="container">
+		<div class="section-header section-header-thirteen wow fadeInUp" data-wow-duration="1s">
+			<h2 class="section-title">Seasonal Medicines</h2>
+			<a href="{% url 'Pharmacy:shop-products' %}" class="btn theme-12-btn">View All<i class="isax isax-arrow-right-1 ms-2"></i> </a>
+		</div>
+
+		<!-- start row -->
+		<div class="row g-4 justify-content-center">
+			<!-- Item 1 -->
+			<div class="col-xl-4 col-lg-6 col-md-6">
+				<div class="medicines-item-thirteen wow fadeInUp" data-wow-duration="1s">
+					<div class="medicines-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=general">Monsoon Seasonal Medicines</a></h3>
+						<p class="description">Common rainy season needs: fever relief, hydration, infection support, and daily wellness care.</p>
+					</div>
+					
+					<div class="medicines-img">
+						<img src="{% static 'assets/img/doctors/medicine-img-1.png' %}" alt="medicines" class="img-fluid img-1">
+					</div>
+					<div class="shadow-1"></div>
+				</div>
+			</div>
+
+			<!-- Item 1 -->
+			<div class="col-xl-4 col-lg-6 col-md-6">
+				<div class="medicines-item-thirteen two wow fadeInUp" data-wow-duration="2s">
+					<div class="medicines-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=skin">Summer Skin and Humidity Care</a></h3>
+						<p class="description">Explore skin care, sweat care, antibacterial wash, and breakout support products for warmer months.</p>
+					</div>
+					<div class="medicines-img">
+						<img src="{% static 'assets/img/doctors/medicine-img-2.png' %}" alt="medicines" class="img-fluid img-1">
+					</div>
+					<div class="shadow-1"></div>
+				</div>
+			</div>
+
+			<!-- Item 1 -->
+			<div class="col-xl-4 col-lg-6 col-md-6">
+				<div class="medicines-item-thirteen three wow fadeInUp" data-wow-duration="3s">
+					<div class="medicines-content">
+						<h3 class="custom-title"><a href="{% url 'Pharmacy:shop-products' %}?category=family_care">Winter Family Essentials</a></h3>
+						<p class="description">Find moisturizers, baby care, cough support, and home essentials for cold and dry weather.</p>
+					</div>
+					<div class="medicines-img">
+						<img src="{% static 'assets/img/doctors/medicine-img-3.png' %}" alt="medicines" class="img-fluid img-1">
+					</div>
+					<div class="shadow-1"></div>
+				</div>
+			</div>
+		</div>
+		<!-- end row -->
+
+	</div>
+</section>
+<!-- Medicines Section End -->
+
+{% endblock %}
+

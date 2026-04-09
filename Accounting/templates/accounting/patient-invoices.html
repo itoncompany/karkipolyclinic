@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Billing Reports{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Patient</li>
+						<li class="breadcrumb-item active">Billing Reports</li>
+					</ol>
+					<h2 class="breadcrumb-title">Billing Reports</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+
+<div class="content doctor-content">
+	<div class="container">
+		<div class="row">
+			{% include 'patients/partials/_sidebar.html' %}
+
+			<div class="col-lg-8 col-xl-9">
+				<div class="dashboard-header flex-wrap">
+					<div>
+						<h3>Invoices & Statements</h3>
+						<p class="text-muted mb-0">Search by invoice number, patient ID, or booking/order reference.</p>
+					</div>
+					{% if billing_ready %}
+					<a href="{% url 'Accounting:download-statement' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="btn btn-primary">
+						<i class="fa-solid fa-download me-2"></i>Download Statement
+					</a>
+					{% endif %}
+				</div>
+
+				<div class="card">
+					<div class="card-body">
+						{% if not billing_ready %}
+						<div class="alert alert-warning">
+							Billing reports are temporarily unavailable because the accounting database tables have not been created yet.
+						</div>
+						{% endif %}
+						<form method="get" class="row g-3 mb-4">
+							<div class="col-md-8">
+								<input type="text" class="form-control" name="q" value="{{ query }}" placeholder="Search invoice number, patient ID, or reference number">
+							</div>
+							<div class="col-md-4 d-flex gap-2">
+								<button type="submit" class="btn btn-primary flex-fill">Search</button>
+								<a href="{% url 'Accounting:patient-invoices' %}" class="btn btn-outline-secondary">Reset</a>
+							</div>
+						</form>
+
+						<div class="table-responsive">
+							<table class="table table-hover table-center mb-0">
+								<thead>
+									<tr>
+										<th>Invoice</th>
+										<th>Patient ID</th>
+										<th>Type</th>
+										<th>Provider</th>
+										<th>Date</th>
+										<th>Status</th>
+										<th>Amount</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+								<tbody>
+									{% for billing_record in billing_records %}
+									<tr>
+										<td>
+											<a href="{% url 'Accounting:invoice-detail' billing_record.invoice_number %}" class="link-primary">
+												{{ billing_record.invoice_number }}
+											</a>
+											{% if billing_record.reference_number %}
+											<div class="small text-muted">{{ billing_record.reference_number }}</div>
+											{% endif %}
+										</td>
+										<td>{{ billing_record.patient_number }}</td>
+										<td>{{ billing_record.source_label }}</td>
+										<td>{{ billing_record.display_provider }}</td>
+										<td>{{ billing_record.date|date:"d M Y" }}</td>
+										<td>
+											<span class="badge {% if billing_record.payment_status == 'paid' %}bg-success-light{% elif billing_record.payment_status == 'cancelled' %}bg-danger-light{% else %}bg-warning-light{% endif %}">
+												{{ billing_record.get_payment_status_display }}
+											</span>
+										</td>
+										<td>NPR {{ billing_record.total_amount }}</td>
+										<td>
+											<a href="{% url 'Accounting:invoice-detail' billing_record.invoice_number %}" class="btn btn-sm btn-outline-primary me-1">View</a>
+											<a href="{% url 'Accounting:download-invoice' billing_record.invoice_number %}" class="btn btn-sm btn-primary">PDF</a>
+										</td>
+									</tr>
+									{% empty %}
+									<tr>
+										<td colspan="8" class="text-center py-4">No billing records found.</td>
+									</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

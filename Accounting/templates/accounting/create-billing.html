@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create Invoice - Counter Billing{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="fa-solid fa-house"></i></a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Accounting:accounting-dashboard' %}">Accounting</a></li>
+                        <li class="breadcrumb-item active">Create Invoice</li>
+                    </ol>
+                    <h2 class="breadcrumb-title">Counter Billing - New Invoice</h2>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fa-solid fa-file-invoice"></i> New Billing Invoice</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <h6 class="text-muted mb-3">Invoice Details</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Patient *</label>
+                                    {{ form.patient }}
+                                    {% if form.patient.errors %}<div class="text-danger small">{{ form.patient.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Doctor</label>
+                                    {{ form.doctor }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Source Type *</label>
+                                    {{ form.source_type }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Title *</label>
+                                    {{ form.title }}
+                                    {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Provider Name</label>
+                                    {{ form.provider_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Payment Status</label>
+                                    {{ form.payment_status }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Invoice Date</label>
+                                    {{ form.date }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Service Date</label>
+                                    {{ form.service_date }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Tax Amount (NPR)</label>
+                                    {{ form.tax_amount }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Discount Amount (NPR)</label>
+                                    {{ form.discount_amount }}
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Notes</label>
+                                    {{ form.notes }}
+                                </div>
+                            </div>
+
+                            <h6 class="text-muted mb-3">Line Items (Services / Products / Accessories)</h6>
+                            {{ formset.management_form }}
+                            <div class="table-responsive">
+                                <table class="table" id="lineItemsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Description</th>
+                                            <th>Qty</th>
+                                            <th>Unit Price (NPR)</th>
+                                            <th>Delete</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item_form in formset %}
+                                        <tr class="line-item-row">
+                                            <td>{{ item_form.category }}</td>
+                                            <td>{{ item_form.description }}</td>
+                                            <td style="width:80px;">{{ item_form.quantity }}</td>
+                                            <td style="width:130px;">{{ item_form.unit_price }}</td>
+                                            <td style="width:60px;">
+                                                {% if item_form.DELETE %}
+                                                {{ item_form.DELETE }}
+                                                {% endif %}
+                                                {{ item_form.id }}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{% url 'Accounting:billing-list' %}" class="btn btn-outline-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Create Invoice</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Lab Cart - {{ site_info.site_name }}{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar-two">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <h2 class="breadcrumb-title">Lab Cart</h2>
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Laboratory:lab-home' %}">Laboratory</a></li>
+                        <li class="breadcrumb-item active">Cart</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Your Lab Tests ({{ cart.item_count }})</h5>
+                        {% if cart.item_count > 0 %}
+                        <form method="post" action="{% url 'Laboratory:clear-cart' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Clear All</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        {% if cart.items.all %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Test / Package</th>
+                                        <th>Type</th>
+                                        <th>Price</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart.items.all %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            <strong>{{ item.name }}</strong>
+                                            {% if item.test and item.test.sample_type %}
+                                            <br><small class="text-muted">{{ item.test.sample_type }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.package %}
+                                            <span class="badge bg-info">Package</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">Test</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>NPR {{ item.price }}</td>
+                                        <td>
+                                            <form method="post" action="{% url 'Laboratory:remove-from-cart' item.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                            <h5>Your cart is empty</h5>
+                            <p class="text-muted">Browse our tests and packages to add items.</p>
+                            <a href="{% url 'Laboratory:lab-services' %}" class="btn btn-primary">Browse Tests</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Items</span>
+                            <strong>{{ cart.item_count }}</strong>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="h6">Total Amount</span>
+                            <strong class="h6 text-primary">NPR {{ cart.total }}</strong>
+                        </div>
+                        {% if cart.item_count > 0 %}
+                        <a href="{% url 'Laboratory:book-tests' %}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-calendar-check me-1"></i>Book Now
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'Laboratory:lab-services' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-plus me-1"></i>Add More Tests
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

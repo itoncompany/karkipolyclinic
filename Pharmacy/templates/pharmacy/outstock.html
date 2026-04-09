@@ -1,0 +1,119 @@
+{% extends "pharmacy/base.html" %}
+{% load static %}
+{% block title %}Out of Stock Products{% endblock %}
+{% block main_content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+	<div class="content container-fluid">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<div class="row">
+				<div class="col-sm-12">
+					<h3 class="page-title">Outstock</h3>
+					
+				</div>
+			</div>
+		</div>
+		<!-- /Page Header -->
+		<div class="row">
+			<div class="col-md-12">
+
+				<!-- Recent Orders -->
+				<div class="card">
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="datatable table table-hover table-center mb-0">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Brand Name</th>
+										<th>Genetic Name</th>
+										<th>Category</th>
+										<th>Price</th>
+										<th>Quantity</th>
+										<th>Discount</th>
+										<th>Expire</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+								<tbody>
+									{% for product in outstock_product %}
+									<tr>
+										<td>{{ forloop.counter }}</td>
+
+										<td>
+											<h2 class="table-avatar">
+												<span class="avatar avatar-sm me-2">
+													<img class="avatar-img"
+														src="{{ product.image.url }}"
+														alt="product image">
+												</span>
+												{{ product.name }}
+											</h2>
+										</td>
+
+										<td>{{ product.manufacturer }}</td>
+
+										<td>{{ product.get_category_display }}</td>
+
+										<td>${{ product.price }}</td>
+
+										<td>
+											{% if product.stock_quantity <= 5 %}
+												<span class="btn btn-sm bg-danger-light">
+													THERE ONLY {{ product.stock_quantity }}
+												</span>
+											{% else %}
+												<span class="btn btn-sm bg-success-light">
+													In Stock ({{ product.stock_quantity }})
+												</span>
+											{% endif %}
+										</td>
+
+										<td>{{ product.discount_percentage }}%</td>
+
+										<td>
+											{% if product.is_expired %}
+												<span class="btn btn-sm bg-danger-light">
+													THE PRODUCT IS EXPIRED
+												</span>
+											{% else %}
+												<span class="btn btn-sm bg-success-light">
+													VALID
+												</span>
+											{% endif %}
+										</td>
+
+										<td>
+											<div class="actions">
+												<a class="btn btn-sm bg-success-light" href="{% url 'Pharmacy:edit-product' product.pk %}">
+													<i class="fe fe-pencil"></i> Edit
+												</a>
+												<a href="#" class="btn btn-sm bg-danger-light"
+												data-bs-toggle="modal"
+												data-bs-target="#deleteConfirmModal">
+													<i class="fe fe-trash"></i> Delete
+												</a>
+											</div>
+										</td>
+									</tr>
+									{% empty %}
+									<tr>
+										<td colspan="9" class="text-center">No out-of-stock products found.</td>
+									</tr>
+									{% endfor %}
+									
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<!-- /Recent Orders -->
+
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Wrapper -->
+{% endblock %}

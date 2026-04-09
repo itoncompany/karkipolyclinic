@@ -1,0 +1,118 @@
+{% extends "pharmacy/base.html" %}
+{% load static %}
+{% block title %}Purchase{% endblock %}
+{% block main_content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+	<div class="content container-fluid">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<div class="row">
+				<div class="col-sm-7 col-auto">
+					<h3 class="page-title">Purchase</h3>
+					<ul class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'Pharmacy:pharmacy-dashboard' %}">Dashboard</a></li>
+						<li class="breadcrumb-item active">Purchase</li>
+					</ul>
+				</div>
+				<div class="col-sm-5 col">
+					<a href="{% url 'Pharmacy:add-purchase' %}" class="btn btn-primary float-end mt-2">Add New</a>
+				</div>
+			</div>
+		</div>
+		<!-- /Page Header -->
+
+		{% if messages %}
+		<div class="row">
+			<div class="col-sm-12">
+				{% for message in messages %}
+				<div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+					{{ message }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+		{% endif %}
+
+		<div class="row">
+			<div class="col-md-12">
+
+				<!-- Purchase Table -->
+				<div class="card">
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="datatable table table-hover table-center mb-0">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Purchase Date</th>
+										<th>Product Name</th>
+										<th>Category</th>
+										<th>Purchase Price</th>
+										<th>Quantity</th>
+										<th>Supplier</th>
+										<th>Expiry Date</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+								<tbody>
+									{% for purchase in purchases %}
+									<tr>
+										<td>{{ forloop.counter }}</td>
+										<td>{{ purchase.purchase_date|date:"M d, Y" }}</td>
+										<td>
+											<h2 class="table-avatar">
+												{% if purchase.product.image %}
+												<span class="avatar avatar-sm me-2">
+													<img class="avatar-img" src="{{ purchase.product.image.url }}" alt="{{ purchase.product.name }}">
+												</span>
+												{% endif %}
+												{{ purchase.product.name }}
+											</h2>
+										</td>
+										<td>{{ purchase.product.get_category_display }}</td>
+										<td>रु. {{ purchase.purchase_price }}</td>
+										<td>{{ purchase.quantity }}</td>
+										<td>{{ purchase.supplier.name|default:"-" }}</td>
+										<td>
+											{% if purchase.expiry_date %}
+												{{ purchase.expiry_date|date:"M d, Y" }}
+											{% else %}
+												-
+											{% endif %}
+										</td>
+										<td>
+											<div class="actions">
+												<a class="btn btn-sm bg-success-light" href="{% url 'Pharmacy:edit-purchase' purchase.pk %}">
+													<i class="fe fe-pencil"></i> Edit
+												</a>
+												<form method="post" action="{% url 'Pharmacy:delete-purchase' purchase.pk %}" style="display:inline;"
+													onsubmit="return confirm('Are you sure you want to delete this purchase?');">
+													{% csrf_token %}
+													<button type="submit" class="btn btn-sm bg-danger-light">
+														<i class="fe fe-trash"></i> Delete
+													</button>
+												</form>
+											</div>
+										</td>
+									</tr>
+									{% empty %}
+									<tr>
+										<td colspan="9" class="text-center">No purchases recorded yet.</td>
+									</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<!-- /Purchase Table -->
+
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Wrapper -->
+{% endblock %}

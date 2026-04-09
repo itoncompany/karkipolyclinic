@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Medical Records{% endblock %}
+
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Patient</li>
+						<li class="breadcrumb-item active">Medical Records</li>
+					</ol>
+					<h2 class="breadcrumb-title">Medical Records</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content doctor-content">
+	<div class="container">
+		<div class="row">
+
+			<!-- Profile Sidebar -->
+			{% include 'patients/partials/_sidebar.html' %}
+			<!-- /Profile Sidebar -->
+
+			<div class="col-lg-8 col-xl-9">
+
+				<div class="dashboard-header flex-wrap">
+					<h3>Records</h3>
+					<div class="appointment-tabs">
+						<ul class="nav">
+							<li>
+								<a href="#" class="nav-link active" data-bs-toggle="tab" data-bs-target="#medical">Medical Records</a>
+							</li>
+							<li>
+								<a href="#" class="nav-link" data-bs-toggle="tab" data-bs-target="#prescription">Prescriptions</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="tab-content pt-0">
+
+					<!-- Medical Records Tab -->
+					<div class="tab-pane fade show active" id="medical">
+						<div class="custom-table">
+							<div class="table-responsive">
+								<table class="table table-center mb-0">
+									<thead>
+										<tr>
+											<th>ID</th>
+											<th>Title</th>
+											<th>Date</th>
+											<th>Hospital</th>
+											<th>Doctor</th>
+											<th>Symptoms</th>
+										</tr>
+									</thead>
+									<tbody>
+										{% for record in medical_records %}
+										<tr>
+											<td><span class="link-primary">#MR{{ record.id }}</span></td>
+											<td><span class="lab-icon">{{ record.title }}</span></td>
+											<td>{{ record.date|date:"d M Y" }}</td>
+											<td>{{ record.hospital_name|default:"-" }}</td>
+											<td>
+												{% if record.doctor %}
+												<h2 class="table-avatar">
+													<a href="{% url 'Doctors:doctor_profile' record.doctor.id %}" class="avatar avatar-sm me-2">
+														<img class="avatar-img rounded-3" src="{{ record.doctor.profile_image_url }}" alt="Dr. {{ record.doctor.full_name }}">
+													</a>
+													<a href="{% url 'Doctors:doctor_profile' record.doctor.id %}">Dr. {{ record.doctor.full_name }}</a>
+												</h2>
+												{% else %}-{% endif %}
+											</td>
+											<td>{{ record.symptoms|default:"-" }}</td>
+										</tr>
+										{% empty %}
+										<tr>
+											<td colspan="6" class="text-center">No medical records yet.</td>
+										</tr>
+										{% endfor %}
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					<!-- /Medical Records Tab -->
+
+					<!-- Prescriptions Tab -->
+					<div class="tab-pane fade" id="prescription">
+						<div class="custom-table">
+							<div class="table-responsive">
+								<table class="table table-center mb-0">
+									<thead>
+										<tr>
+											<th>ID</th>
+											<th>Date</th>
+											<th>Prescribed By</th>
+											<th>Items</th>
+										</tr>
+									</thead>
+									<tbody>
+										{% for presc in prescriptions %}
+										<tr>
+											<td><span class="link-primary">#P{{ presc.id }}</span></td>
+											<td>{{ presc.date|date:"d M Y" }}</td>
+											<td>
+												{% if presc.doctor %}
+												<h2 class="table-avatar">
+													<a href="{% url 'Doctors:doctor_profile' presc.doctor.id %}" class="avatar avatar-sm me-2">
+														<img class="avatar-img rounded-3" src="{{ presc.doctor.profile_image_url }}" alt="Dr. {{ presc.doctor.full_name }}">
+													</a>
+													<a href="{% url 'Doctors:doctor_profile' presc.doctor.id %}">Dr. {{ presc.doctor.full_name }}</a>
+												</h2>
+												{% else %}-{% endif %}
+											</td>
+											<td>
+												{% for item in presc.items.all %}
+												<span class="badge badge-soft-info me-1">{{ item.name }} {{ item.dosage }}</span>
+												{% empty %}
+												-
+												{% endfor %}
+											</td>
+										</tr>
+										{% empty %}
+										<tr>
+											<td colspan="4" class="text-center">No prescriptions yet.</td>
+										</tr>
+										{% endfor %}
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					<!-- /Prescriptions Tab -->
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Content -->
+{% endblock %}

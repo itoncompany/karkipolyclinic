@@ -1,0 +1,132 @@
+{% extends "admins/_admin_layout.html" %}
+
+{% block admin_page_actions %}
+<div class="d-flex flex-wrap gap-2">
+    {% if can_create %}
+        <a href="{% url 'Admins:management-create' config.slug %}" class="btn btn-light">
+            <i class="fa-solid fa-plus me-2"></i>Add {{ config.title }}
+        </a>
+    {% endif %}
+    <a href="{% url 'Admins:admin_dashboard' %}" class="btn btn-outline-light">
+        <i class="fa-solid fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+{% endblock %}
+
+{% block admin_page_content %}
+<div class="admin-panel">
+    <div class="admin-section-head">
+        <div>
+            <h3>{{ config.plural_title }}</h3>
+            <p class="text-muted mb-0">
+                Showing {{ total_count }} of {{ available_total_count }} record{{ available_total_count|pluralize }}
+                {% if active_filter_count %}with {{ active_filter_count }} active filter{{ active_filter_count|pluralize }}{% endif %}.
+            </p>
+        </div>
+    </div>
+
+    <form method="get" class="row g-3 align-items-end mb-4">
+        <div class="col-lg-4">
+            <label for="searchQuery" class="form-label">Search {{ config.plural_title }}</label>
+            <input id="searchQuery" type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by relevant fields">
+        </div>
+        {% for filter in filters %}
+            <div class="col-md-4 col-lg-2">
+                <label for="filter-{{ filter.name }}" class="form-label">{{ filter.label }}</label>
+                <select id="filter-{{ filter.name }}" name="{{ filter.name }}" class="form-select">
+                    <option value="">All</option>
+                    {% for option in filter.options %}
+                        <option value="{{ option.value }}" {% if filter.value == option.value %}selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endfor %}
+        <div class="col-md-4 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="fa-solid fa-magnifying-glass me-2"></i>Search
+            </button>
+            <a href="{% url 'Admins:management-list' config.slug %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    {% if active_filter_count %}
+        <div class="admin-highlight-list mb-4">
+            {% for filter in filters %}
+                {% if filter.value %}
+                    {% for option in filter.options %}
+                        {% if option.value == filter.value %}
+                            <span class="admin-highlight-pill">{{ filter.label }}: {{ option.label }}</span>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+            {% if search_query %}
+                <span class="admin-highlight-pill">Search: {{ search_query }}</span>
+            {% endif %}
+        </div>
+    {% elif search_query %}
+        <div class="admin-highlight-list mb-4">
+            <span class="admin-highlight-pill">Search: {{ search_query }}</span>
+        </div>
+    {% endif %}
+
+    {% if config.singleton and not can_create %}
+        <div class="alert alert-info border-0">
+            {{ config.title }} is configured as a single global record, so the dashboard exposes editing instead of creating duplicates.
+        </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table admin-table admin-table-stack">
+            <thead>
+                <tr>
+                    {% for header in headers %}
+                        <th>{{ header }}</th>
+                    {% endfor %}
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        {% for cell in row.cells %}
+                            <td data-label="{{ cell.label }}">
+                                {% if cell.url %}
+                                    <a href="{{ cell.url }}" target="_blank" rel="noopener">{{ cell.display }}</a>
+                                {% elif cell.badge_class %}
+                                    <span class="badge {{ cell.badge_class }}">{{ cell.display }}</span>
+                                {% else %}
+                                    <span title="{{ cell.title }}">{{ cell.display }}</span>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                        <td class="text-end" data-label="Actions">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'Admins:management-edit' config.slug row.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                {% if config.allow_delete %}
+                                    <form method="post" action="{% url 'Admins:management-delete' config.slug row.pk %}" onsubmit="return confirm('Delete {{ row.title|escapejs }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{{ headers|length|add:1 }}">
+                            <div class="admin-empty">
+                                <div class="mb-2"><i class="{{ config.icon }}"></i></div>
+                                <div>{{ config.empty_message }}</div>
+                                {% if can_create %}
+                                    <a href="{% url 'Admins:management-create' config.slug %}" class="btn btn-primary btn-sm mt-3">Add {{ config.title }}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

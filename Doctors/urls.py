@@ -1,0 +1,43 @@
+from django.urls import path
+from Doctors import views
+
+app_name = 'Doctors'
+
+urlpatterns = [
+    path('dashboard/', views.doctor_dashboard, name='doctor_dashboard'),
+    path('doctor-profile-settings/', views.doctor_profile_settings,
+         name='doctor_profile_settings'),
+    path('doctor-available-timings/', views.doctor_available_timings,
+         name='doctor_available_timings'),
+    path('add-time-slot/', views.add_time_slot, name='add_time_slot'),
+    path('delete-time-slot/<int:slot_id>/',
+         views.delete_time_slot, name='delete_time_slot'),
+    path('delete-all-slots/', views.delete_all_slots, name='delete_all_slots'),
+    path('save-consultation-fee/', views.save_consultation_fee,
+         name='save_consultation_fee'),
+    path('doctor-profile/<int:doctor_id>/',
+         views.doctor_profile, name='doctor_profile'),
+    path('accept-appointment/<int:appointment_id>/',
+         views.accept_appointment, name='accept_appointment'),
+    path('reject-appointment/<int:appointment_id>/',
+         views.reject_appointment, name='reject_appointment'),
+    path('mark-notification-read/<int:notification_id>/',
+         views.mark_notification_read, name='mark_notification_read'),
+    path('doctor-request/', views.doctor_request, name='doctor_request'),
+    path('doctor-specialty/', views.doctor_speciality, name='doctor_speciality'),
+    path('add-speciality/', views.add_speciality, name='add_speciality'),
+    path('delete-speciality/<int:speciality_id>/',
+         views.delete_speciality, name='delete_speciality'),
+    path('delete-all-specialities/',
+         views.delete_all_specialities, name='delete_all_specialities'),
+    path('my-patients/', views.my_patients, name='my_patients'),
+    path('appointments/', views.appointments, name='appointments'),
+    path('change-password/', views.doctor_change_password,
+         name='doctor_change_password'),
+    path('social-media/', views.doctor_social_media, name='doctor_social_media'),
+    path('doctor-blog/', views.doctor_blog, name='doctor_blog'),
+    path('doctor-pending-blog/', views.doctor_pending_blog, name='doctor_pending_blog'),
+    path('add-blog/', views.add_blog, name='add_blog'),
+    path('edit-blog/<int:blog_id>/', views.edit_blog, name='edit_blog'),
+    path('delete-blog/<int:blog_id>/', views.delete_blog, name='delete_blog'),
+]

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Doctor - Requests{% endblock %}
+{% block main_content %}
+
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Doctor</li>
+						<li class="breadcrumb-item active">Requests</li>
+					</ol>
+					<h2 class="breadcrumb-title">Requests</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+
+<div class="content doctor-content">
+	<div class="container">
+		<div class="row">
+
+			<!-- Sidebar -->
+			<div class="col-lg-4 col-xl-3 theiaStickySidebar">
+				<div class="profile-sidebar doctor-sidebar profile-sidebar-new">
+					{% include 'doctors/partials/_profile_header.html' %}
+					<div class="dashboard-widget">
+						{% with sidebar_active='requests' %}{% include 'doctors/partials/_sidebar.html' %}{% endwith %}
+					</div>
+				</div>
+			</div>
+			<!-- /Sidebar -->
+
+			<div class="col-lg-8 col-xl-9">
+
+				<div class="dashboard-header">
+					<h3>Requests <span class="badge bg-primary ms-2">{{ pending_count }}</span></h3>
+				</div>
+				<div class="card mb-4">
+					<div class="card-body">
+						<form method="get" class="row g-2 align-items-center">
+							<div class="col-md-10">
+								<input type="text" class="form-control" name="q" value="{{ query }}" placeholder="Search by patient ID, patient name, student name, nominee, or contact">
+							</div>
+							<div class="col-md-2">
+								<button type="submit" class="btn btn-primary w-100">Search</button>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				{% for appt in pending_appointments %}
+				<!-- Request List -->
+				<div class="appointment-wrap">
+					<ul>
+						<li>
+							<div class="patinet-information">
+								<a href="#">
+									<img src="{{ appt.patient.profile_image_url }}" alt="{{ appt.patient.display_name }}">
+								</a>
+								<div class="patient-info">
+									<p>#Apt{{ appt.id }}</p>
+									<h6>
+										<a href="#">{{ appt.display_subject_name }}</a>
+										{% if appt.is_new %}<span class="badge new-tag">New</span>{% endif %}
+									</h6>
+									<p class="mb-0 text-muted">Patient ID: {{ appt.patient_unique_id }}</p>
+								</div>
+							</div>
+						</li>
+						<li class="appointment-info">
+							<p><i class="isax isax-clock5"></i>{{ appt.appointment_date|date:"d M Y h:i A" }}</p>
+							<p class="md-text">{{ appt.reason|default:"General Visit" }}</p>
+							<p class="md-text mb-0">{{ appt.get_patient_type_display }}{% if appt.display_ward_name %} - {{ appt.display_ward_name }}{% endif %}</p>
+							{% if appt.appointment_for == 'student' %}
+							<p class="md-text mb-0">Student Contact: {{ appt.primary_contact_number|default:"-" }}</p>
+							{% endif %}
+						</li>
+						<li class="appointment-type">
+							<p class="md-text">Appointment For</p>
+							<p>
+								{% if appt.appointment_for == 'student' %}
+								<i class="fa-solid fa-graduation-cap text-indigo"></i> Student
+								{% if appt.student_school_name %} ({{ appt.student_school_name }}){% endif %}
+								{% elif appt.appointment_for == 'dependent' %}
+								<i class="fa-solid fa-users text-indigo"></i> Dependent
+								{% if appt.dependent %} ({{ appt.dependent.name }}){% endif %}
+								{% else %}
+								<i class="fa-solid fa-user text-blue"></i> Self
+								{% endif %}
+							</p>
+							{% if appt.nominee_name %}
+							<p class="md-text mb-0">Nominee: {{ appt.nominee_name }}{% if appt.nominee_relationship %} ({{ appt.nominee_relationship }}){% endif %}</p>
+							{% endif %}
+						</li>
+						<li>
+							<ul class="request-action">
+								<li>
+									<form method="post" action="{% url 'Doctors:accept_appointment' appt.id %}" style="display:inline;">
+										{% csrf_token %}
+										<button type="submit" class="accept-link" style="border:none;background:none;cursor:pointer;">
+											<i class="fa-solid fa-check"></i>Accept
+										</button>
+									</form>
+								</li>
+								<li>
+									<a href="#" class="reject-link" data-bs-toggle="modal" data-bs-target="#reject_modal_{{ appt.id }}">
+										<i class="fa-solid fa-xmark"></i>Reject
+									</a>
+								</li>
+							</ul>
+						</li>
+					</ul>
+				</div>
+				<!-- /Request List -->
+
+				<!-- Reject Modal -->
+				<div class="modal fade" id="reject_modal_{{ appt.id }}" tabindex="-1" aria-hidden="true">
+					<div class="modal-dialog modal-dialog-centered">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Reject Appointment</h5>
+								<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+							</div>
+							<form method="post" action="{% url 'Doctors:reject_appointment' appt.id %}">
+								{% csrf_token %}
+								<div class="modal-body">
+									<p>Reject appointment with <strong>{{ appt.first_name }} {{ appt.last_name }}</strong> on <strong>{{ appt.appointment_date|date:"d M Y h:i A" }}</strong>?</p>
+									<div class="mb-3">
+										<label class="form-label">Reason for rejection</label>
+										<textarea name="cancel_reason" class="form-control" rows="3" placeholder="Enter reason..." required></textarea>
+									</div>
+								</div>
+								<div class="modal-footer">
+									<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+									<button type="submit" class="btn btn-danger">Reject Appointment</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+				<!-- /Reject Modal -->
+				{% empty %}
+				<div class="text-center py-5">
+					<i class="fa-solid fa-clipboard-check" style="font-size:48px;color:#ccc;"></i>
+					<h5 class="mt-3 text-muted">No pending requests</h5>
+					<p class="text-muted">All appointment requests have been handled.</p>
+				</div>
+				{% endfor %}
+
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Content -->
+
+{% endblock %}

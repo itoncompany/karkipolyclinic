@@ -1,0 +1,327 @@
+{% extends "pharmacy/base.html" %}
+{% load static %}
+
+{% block title %}Pharmacy Dashboard{% endblock %}
+
+{% block main_content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+    <div class="content container-fluid">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="row">
+                <div class="col-sm-12">
+                    <h3 class="page-title">Welcome, {{ pharmacy.name }}!</h3>
+                    <ul class="breadcrumb">
+                        <li class="breadcrumb-item active">Dashboard</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row">
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="dash-widget-header">
+                            <span class="dash-widget-icon text-primary border-primary">
+                                <i class="fa-solid fa-indian-rupee-sign"></i>
+                            </span>
+                            <div class="dash-count">
+                                <h3>NPR {{ today_sales }}</h3>
+                            </div>
+                        </div>
+                        <div class="dash-widget-info">
+                            <h6 class="text-muted">Sales Today</h6>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar bg-primary" style="width: {% if total_sales %}{{ today_sales|floatformat:0 }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="dash-widget-header">
+                            <span class="dash-widget-icon text-success">
+                                <i class="fa-solid fa-money-bill-trend-up"></i>
+                            </span>
+                            <div class="dash-count">
+                                <h3>NPR {{ total_sales }}</h3>
+                            </div>
+                        </div>
+                        <div class="dash-widget-info">
+                            <h6 class="text-muted">Total Revenue</h6>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar bg-success w-75"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="dash-widget-header">
+                            <span class="dash-widget-icon text-danger border-danger">
+                                <i class="fa-solid fa-pills"></i>
+                            </span>
+                            <div class="dash-count">
+                                <h3>{{ total_products }}</h3>
+                            </div>
+                        </div>
+                        <div class="dash-widget-info">
+                            <h6 class="text-muted">Total Products</h6>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar bg-danger w-50"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6 col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="dash-widget-header">
+                            <span class="dash-widget-icon text-warning border-warning">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                            </span>
+                            <div class="dash-count">
+                                <h3>{{ total_orders }}</h3>
+                            </div>
+                        </div>
+                        <div class="dash-widget-info">
+                            <h6 class="text-muted">Total Orders</h6>
+                            <div class="progress progress-sm">
+                                <div class="progress-bar bg-warning w-50"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Stats -->
+        <div class="row">
+            <div class="col-xl-2 col-sm-4 col-6">
+                <div class="card text-center">
+                    <div class="card-body py-3">
+                        <h4 class="text-warning">{{ pending_orders }}</h4>
+                        <small class="text-muted">Pending Orders</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 col-6">
+                <div class="card text-center">
+                    <div class="card-body py-3">
+                        <h4 class="text-info">{{ processing_orders }}</h4>
+                        <small class="text-muted">Processing</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 col-6">
+                <div class="card text-center">
+                    <div class="card-body py-3">
+                        <h4 class="text-success">{{ delivered_orders }}</h4>
+                        <small class="text-muted">Delivered</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 col-6">
+                <div class="card text-center">
+                    <div class="card-body py-3">
+                        <h4 class="text-danger">{{ out_of_stock }}</h4>
+                        <small class="text-muted">Out of Stock</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 col-6">
+                <div class="card text-center">
+                    <div class="card-body py-3">
+                        <h4 class="text-danger">{{ expired_count }}</h4>
+                        <small class="text-muted">Expired</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 col-6">
+                <div class="card text-center">
+                    <div class="card-body py-3">
+                        <h4 class="text-primary">{{ supplier_count }}</h4>
+                        <small class="text-muted">Suppliers</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row">
+            <div class="col-md-12 col-lg-8">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <h4 class="card-title">Monthly Sales Revenue</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="monthlySalesChart" height="120"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 col-lg-4">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <h4 class="card-title">Order Status</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="orderStatusChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <h4 class="card-title">Products by Category</h4>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="categoryChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <!-- Quick Links -->
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">Quick Actions</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-6"><a href="{% url 'Pharmacy:add-product' %}" class="btn btn-outline-primary w-100"><i class="fa-solid fa-plus"></i> Add Product</a></div>
+                            <div class="col-6"><a href="{% url 'Pharmacy:products' %}" class="btn btn-outline-secondary w-100"><i class="fa-solid fa-list"></i> Products</a></div>
+                            <div class="col-6"><a href="{% url 'Pharmacy:orders' %}" class="btn btn-outline-info w-100"><i class="fa-solid fa-box"></i> Orders</a></div>
+                            <div class="col-6"><a href="{% url 'Pharmacy:sales' %}" class="btn btn-outline-success w-100"><i class="fa-solid fa-chart-line"></i> Sales</a></div>
+                            <div class="col-6"><a href="{% url 'Pharmacy:add-purchase' %}" class="btn btn-outline-warning w-100"><i class="fa-solid fa-truck"></i> Add Purchase</a></div>
+                            <div class="col-6"><a href="{% url 'Pharmacy:add-supplier' %}" class="btn btn-outline-dark w-100"><i class="fa-solid fa-people-carry-box"></i> Add Supplier</a></div>
+                            <div class="col-6"><a href="{% url 'Pharmacy:outstock-product' %}" class="btn btn-outline-danger w-100"><i class="fa-solid fa-triangle-exclamation"></i> Out of Stock</a></div>
+                            <div class="col-6"><a href="{% url 'Pharmacy:expired-product' %}" class="btn btn-outline-danger w-100"><i class="fa-solid fa-clock"></i> Expired</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-table">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="card-title">Recent Orders</h4>
+                        <a href="{% url 'Pharmacy:orders' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-center mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in recent_orders %}
+                                    <tr>
+                                        <td><strong>#{{ order.pk }}</strong></td>
+                                        <td>{{ order.first_name }} {{ order.last_name }}</td>
+                                        <td>{{ order.email }}</td>
+                                        <td>{{ order.phone }}</td>
+                                        <td>
+                                            <span class="badge {% if order.status == 'delivered' %}bg-success{% elif order.status == 'pending' %}bg-warning text-dark{% elif order.status == 'processing' %}bg-info{% elif order.status == 'shipped' %}bg-primary{% else %}bg-danger{% endif %}">
+                                                {{ order.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end">{{ order.created_at|date:"d M Y" }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-4">No orders yet.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Monthly Sales
+    new Chart(document.getElementById('monthlySalesChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ monthly_labels|safe }},
+            datasets: [{
+                label: 'Revenue (NPR)',
+                data: {{ monthly_sales|safe }},
+                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                borderColor: '#0d6efd',
+                borderWidth: 1,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Order Status Pie
+    new Chart(document.getElementById('orderStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ order_status_labels|safe }},
+            datasets: [{
+                data: {{ order_status_values|safe }},
+                backgroundColor: ['#ffc107', '#17a2b8', '#007bff', '#28a745', '#dc3545'],
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // Category Chart
+    {% if category_labels %}
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ category_labels|safe }},
+            datasets: [{
+                label: 'Products',
+                data: {{ category_values|safe }},
+                backgroundColor: ['#6f42c1','#fd7e14','#20c997','#e83e8c','#007bff','#28a745','#ffc107','#dc3545','#17a2b8','#6c757d','#343a40','#198754','#0dcaf0','#d63384'],
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+            indexAxis: 'y',
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

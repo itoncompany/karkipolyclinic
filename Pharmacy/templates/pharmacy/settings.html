@@ -1,0 +1,108 @@
+{% extends "pharmacy/base.html" %}
+{% load static %}
+{% block title %}Settings{% endblock %}
+{% block main_content %}
+<!-- Page Wrapper -->
+<div class="page-wrapper">
+	<div class="content container-fluid">
+
+		<!-- Page Header -->
+		<div class="page-header">
+			<div class="row">
+				<div class="col-sm-12">
+					<h3 class="page-title">General Settings</h3>
+					
+				</div>
+			</div>
+		</div>
+		<!-- /Page Header -->
+
+		{% if messages %}
+		<div class="row">
+			<div class="col-sm-12">
+				{% for message in messages %}
+				<div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+					{{ message }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+		{% endif %}
+
+		<div class="row">
+			<div class="col-12">
+
+				<!-- General Settings -->
+				<div class="card">
+					<div class="card-header">
+						<h4 class="card-title">Pharmacy Settings</h4>
+					</div>
+					<div class="card-body">
+						<form method="post" enctype="multipart/form-data">
+							{% csrf_token %}
+
+							<div class="mb-3">
+								<label class="mb-2">Pharmacy Name</label>
+								{{ form.name }}
+							</div>
+							<div class="row">
+								<div class="col-md-6">
+									<div class="mb-3">
+										<label class="mb-2">Phone</label>
+										{{ form.phone }}
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="mb-3">
+										<label class="mb-2">Email</label>
+										{{ form.email }}
+									</div>
+								</div>
+							</div>
+							<div class="mb-3">
+								<label class="mb-2">Location</label>
+								{{ form.location }}
+							</div>
+							<div class="mb-3">
+								<label class="mb-2">Address</label>
+								{{ form.address }}
+							</div>
+							<div class="mb-3">
+								<label class="mb-2">Pharmacy Logo / Image</label>
+								{{ form.image }}
+								{% if pharmacy.image %}
+								<div class="mt-2">
+									<img src="{{ pharmacy.image.url }}" alt="Current logo" style="max-height: 80px;">
+									<small class="d-block text-muted">Current image</small>
+								</div>
+								{% endif %}
+								<small class="text-secondary">Recommended image size is <b>150px x 150px</b></small>
+							</div>
+							<div class="row">
+								<div class="col-md-6">
+									<div class="mb-3 form-check">
+										{{ form.is_open_24hrs }}
+										<label class="form-check-label ms-2">Open 24 Hours</label>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="mb-3 form-check">
+										{{ form.home_delivery }}
+										<label class="form-check-label ms-2">Home Delivery Available</label>
+									</div>
+								</div>
+							</div>
+							<button type="submit" class="btn btn-primary">Save Changes</button>
+						</form>
+					</div>
+				</div>
+				<!-- /General Settings -->
+
+			</div>
+		</div>
+
+	</div>
+</div>
+<!-- /Page Wrapper -->
+{% endblock %}

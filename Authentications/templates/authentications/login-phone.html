@@ -1,0 +1,63 @@
+{% extends "authentications/auth_base.html" %}
+{% load static %}
+
+{% block title %}Sign In - Phone - Karki Polyclinic{% endblock %}
+
+{% block content %}
+<!-- Login Phone -->
+<div class="row justify-content-center">
+    <div class="col-lg-4 col-md-6">
+        <div class="account-content">
+            <div class="account-info">
+                <div class="login-title">
+                    <h3>Sign in</h3>
+                    <p>We'll send a confirmation code to your Phone.</p>
+                    <span>Sign in with <a href="{% url 'Authentications:login_email' %}">Email</a></span>
+                </div>
+                <form method="POST" action="{% url 'Authentications:login_phone' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input class="form-control form-control-lg group_formcontrol" name="phone" type="text" required>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-group-flex">
+                            <label class="form-label">Password</label>
+                            <a href="{% url 'Authentications:forgot_password' %}" class="forgot-link">Forgot password?</a>
+                        </div>
+                        <div class="pass-group">
+                            <input type="password" name="password" class="form-control pass-input" required>
+                            <span class="feather-eye-off toggle-password"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check-box">
+                        <div class="form-group-flex">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="remember_me" id="remember" checked>
+                                <label class="form-check-label" for="remember">Remember Me</label>
+                            </div>
+                            <a href="{% url 'Authentications:login_phone_otp' %}" class="forgot-link">Login with OTP</a>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <button class="btn btn-primary-gradient w-100" type="submit">Sign in</button>
+                    </div>
+                    <div class="login-or">
+                        <span class="or-line"></span>
+                        <span class="span-or">or</span>
+                    </div>
+                    {% comment %} <div class="social-login-btn">
+                        <a href="{% url 'socialaccount_login' %}?process=login&provider=google" class="btn w-100">
+                            <img src="{% static 'assets/img/icons/google-icon.svg' %}" alt="google-icon">Sign in With Google
+                        </a>
+                    </div> {% endcomment %}
+                    <div class="account-signup">
+                        <p>Don't have an account? <a href="{% url 'Authentications:signup' %}">Sign up</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Login Phone -->
+{% endblock %}

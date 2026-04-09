@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Doctor-Profile{% endblock %}
+{% load custom_tags %}
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Doctor</li>
+						<li class="breadcrumb-item active">Doctor Profile</li>
+					</ol>
+					<h2 class="breadcrumb-title">Doctor Profile</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content">
+	<div class="container">
+
+		<!-- Doctor Widget -->
+		<div class="card doc-profile-card">
+			<div class="card-body">
+				<div class="doctor-widget doctor-profile-two">
+					<div class="doc-info-left">
+						<div class="doctor-img">
+							<img src="{{ doctor.profile_image_url }}" class="img-fluid" alt="User Image">
+						</div>
+						<div class="doc-info-cont" style="color: #007bff;font-weight: bold;font-size: 14px;">
+							<span class="badge doc-avail-badge"><i class="fa-solid fa-circle"></i>
+								{{ doctor.get_availability_display }}</span>
+							<h4 class="doc-name">
+								<span style="font-weight: bold;font-size: 25px;color: #007bff;">Dr.</span>
+								&nbsp;
+								<span style="font-weight: bold;font-size: 22px;">{{ doctor.user.first_name }} {{ doctor.user.last_name }}</span>
+							</h4>
+							<p>{{ doctor.designation|capfirst }}</p>
+							{% if doctor.known_languages %}
+								<p>Speaks: {{ doctor.known_languages|capfirst }}</p>
+							{% endif %}
+							{% if doctor.address %}
+								<p class="address-detail">
+									<span class="loc-icon"><i class="feather-map-pin"></i></span>
+									{{ doctor.address|capfirst }}
+									<span style="color: #007bff;font-weight: bold;font-size: 14px;">
+										<a style="color: #007bff;font-weight: bold;font-size: 14px;"
+											href="https://www.google.com/maps?q={{ doctor.address|urlencode }}"
+											target="_blank">
+											&nbsp;&nbsp;
+											<span class="map-link"><i class="fa-solid fa-location-dot"></i> View on Map</span>
+										</a>
+									</span>
+								</p>
+							{% endif %}
+						</div>
+					</div>
+					<div class="doc-info-right">
+						<ul class="doctors-activities">
+							<li>
+								<div class="hospital-info">
+									<span class="list-icon"><img src="{% static 'assets/img/icons/watch-icon.svg' %}" alt="Img"></span>
+									<p>{{ doctor.employment_type|capfirst|format_employment }}</p>
+								</div>
+								<ul class="sub-links">
+									<li><a href="#"><i class="feather-heart"></i></a></li>
+									<li><a href="#"><i class="feather-share-2"></i></a></li>
+									<li><a href="#"><i class="feather-link"></i></a></li>
+								</ul>
+							</li>
+							<li>
+								<div class="hospital-info">
+									<span class="list-icon"><img src="{% static 'assets/img/icons/building-icon.svg' %}" alt="Img"></span>
+									<p>{{ site_info.site_name|capfirst }}</p>
+								</div>
+								{% if doctor.accepting_new_patients %}
+									<h5 class="accept-text"><span><i class="feather-check"></i></span>Accepting New Patients</h5>
+								{% else %}
+									<h5 class="accept-text text-danger"><span><i class="feather-x"></i></span>Not Accepting New Patients</h5>
+								{% endif %}
+							</li>
+							<li>
+								<ul class="contact-doctors" style="display:flex; gap:5px; list-style:none; padding:5px;">
+									<li>
+										<a href="#">
+											<span style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#1877f2; color:#fff;">
+												<i class="fa-brands fa-facebook-f"></i>
+											</span>
+										</a>
+									</li>
+									<li>
+										<a href="#">
+											<span style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#1da1f2; color:#fff;">
+												<i class="fa-brands fa-twitter"></i>
+											</span>
+										</a>
+									</li>
+									<li>
+										<a href="#">
+											<span style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#e4405f; color:#fff;">
+												<i class="fa-brands fa-instagram"></i>
+											</span>
+										</a>
+									</li>
+									<li>
+										<a href="#">
+											<span style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#25d366; color:#fff;">
+												<i class="fa-brands fa-whatsapp"></i>
+											</span>
+										</a>
+									</li>
+								</ul>
+							</li>
+						</ul>
+					</div>
+				</div>
+				<div class="doc-profile-card-bottom">
+					<ul>
+						{% if experiences %}
+							<li>
+								<span class="bg-dark-blue"><img src="{% static 'assets/img/icons/bullseye.svg' %}" alt="Img"></span>
+								{{ experiences.count }} Experience Record{{ experiences.count|pluralize }}
+							</li>
+						{% endif %}
+						{% if specialities %}
+							<li>
+								<span class="bg-green"><img src="{% static 'assets/img/icons/bookmark-star.svg' %}" alt="Img"></span>
+								{{ specialities.count }} Specialit{{ specialities.count|pluralize:"y,ies" }}
+							</li>
+						{% endif %}
+					</ul>
+					<div class="bottom-book-btn">
+						{% if doctor.consultation_fee %}
+							<p><span>Consultation Fee: Rs. {{ doctor.consultation_fee }}</span> per Session</p>
+						{% endif %}
+						<div class="clinic-booking">
+							<a class="apt-btn" href="{% url 'Patients:patient_booking' doctor.id %}">Book Appointment</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="doctors-detailed-info">
+			<ul class="information-title-list">
+				<li class="active">
+					<a href="#doc_bio">Doctor Bio</a>
+				</li>
+				<li>
+					<a href="#experience">Experience</a>
+				</li>
+				<li>
+					<a href="#education">Education</a>
+				</li>
+				<li>
+					<a href="#speciality">Speciality</a>
+				</li>
+				<li>
+					<a href="#services">Services & Pricing</a>
+				</li>
+				<li>
+					<a href="#availability">Availability</a>
+				</li>
+			</ul>
+
+			<div class="doc-information-main">
+
+				<!-- Doctor Bio -->
+				<div class="doc-information-details bio-detail" id="doc_bio">
+					<div class="detail-title">
+						<h4>Doctor Bio</h4>
+					</div>
+					{% if doctor.bio %}
+						<p>{{ doctor.bio|capfirst }}</p>
+					{% else %}
+						<p>No bio available.</p>
+					{% endif %}
+				</div>
+
+				<!-- Experience -->
+				<div class="doc-information-details" id="experience">
+					<div class="detail-title">
+						<h4>Practice Experience</h4>
+					</div>
+					{% if experiences %}
+						{% for exp in experiences %}
+							<div class="experience-info">
+								<div class="experience-logo">
+									<span><img src="{% static 'assets/img/icons/experience-logo-01.svg' %}" alt="Img"></span>
+								</div>
+								<div class="experience-content">
+									<h5>{{ exp.hospital }}</h5>
+									<ul class="ent-list">
+										<li>{{ exp.title }}</li>
+										{% if exp.location %}
+											<li>{{ exp.location }}</li>
+										{% endif %}
+									</ul>
+									<ul class="date-list">
+										<li>{{ exp.start_date|date:"M Y" }} - {% if exp.currently_working %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</li>
+										{% if exp.year_of_experience %}
+											<li>{{ exp.year_of_experience }} Year{{ exp.year_of_experience|pluralize }}</li>
+										{% endif %}
+									</ul>
+									{% if exp.job_description %}
+										<p>{{ exp.job_description }}</p>
+									{% endif %}
+								</div>
+							</div>
+						{% endfor %}
+					{% else %}
+						<p>No experience records added yet.</p>
+					{% endif %}
+				</div>
+
+				<!-- Education -->
+				<div class="doc-information-details" id="education">
+					<div class="detail-title">
+						<h4>Education</h4>
+					</div>
+					{% if educations %}
+						{% for edu in educations %}
+							<div class="experience-info">
+								<div class="experience-logo">
+									<span><img src="{% static 'assets/img/icons/experience-logo-01.svg' %}" alt="Img"></span>
+								</div>
+								<div class="experience-content">
+									<h5>{{ edu.institution }}</h5>
+									<ul class="ent-list">
+										<li>{{ edu.course }}</li>
+									</ul>
+									<ul class="date-list">
+										<li>{{ edu.start_date|date:"M Y" }} - {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}Present{% endif %}</li>
+										{% if edu.no_of_years %}
+											<li>{{ edu.no_of_years }} Year{{ edu.no_of_years|pluralize }}</li>
+										{% endif %}
+									</ul>
+									{% if edu.description %}
+										<p>{{ edu.description }}</p>
+									{% endif %}
+								</div>
+							</div>
+						{% endfor %}
+					{% else %}
+						<p>No education records added yet.</p>
+					{% endif %}
+				</div>
+
+				<!-- Speciality -->
+				<div class="doc-information-details" id="speciality">
+					<div class="detail-title">
+						<h4>Speciality</h4>
+					</div>
+					{% if specialities %}
+						<ul class="special-links">
+							{% for spec in specialities %}
+								<li><a href="#">{{ spec.get_speciality_display }}</a></li>
+							{% endfor %}
+						</ul>
+					{% else %}
+						<p>No specialities added yet.</p>
+					{% endif %}
+				</div>
+
+				<!-- Services & Pricing -->
+				<div class="doc-information-details" id="services">
+					<div class="detail-title">
+						<h4>Services & Pricing</h4>
+					</div>
+					{% if specialities %}
+						<ul class="special-links">
+							{% for spec in specialities %}
+								<li>
+									<a href="#">{{ spec.get_service_display }}
+										{% if spec.price %}<span>Rs. {{ spec.price }}</span>{% endif %}
+									</a>
+								</li>
+							{% endfor %}
+						</ul>
+					{% else %}
+						<p>No services added yet.</p>
+					{% endif %}
+				</div>
+
+				<!-- Availability -->
+				<div class="doc-information-details" id="availability">
+					<div class="detail-title slider-nav d-flex justify-content-between align-items-center">
+						<h4>Availability</h4>
+					</div>
+					{% if time_slots %}
+						<div class="availability-slots-slider owl-carousel">
+							{% for slot in time_slots %}
+								<div class="availability-date">
+									<div class="book-date">
+										<h6>{{ slot.get_day_display }}</h6>
+										<span>{{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}</span>
+									</div>
+								</div>
+							{% endfor %}
+						</div>
+					{% else %}
+						<p>No available time slots.</p>
+					{% endif %}
+				</div>
+
+			</div>
+		</div>
+
+	</div>
+</div>
+<!-- /Page Content -->
+{% endblock %}

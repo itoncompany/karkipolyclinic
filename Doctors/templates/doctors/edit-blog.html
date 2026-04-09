@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit Blog{% endblock %}
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Doctor</li>
+						<li class="breadcrumb-item active">Edit Blog</li>
+					</ol>
+					<h2 class="breadcrumb-title">Edit Blog</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content">
+	<div class="container">
+		<div class="row">
+			<div class="col-lg-4 col-xl-3 theiaStickySidebar">
+				<!-- Profile Sidebar -->
+				<div class="profile-sidebar doctor-sidebar profile-sidebar-new">
+					{% include 'doctors/partials/_profile_header.html' %}
+					<div class="dashboard-widget">
+						{% with sidebar_active='doctor_blog' %}{% include 'doctors/partials/_sidebar.html' %}{% endwith %}
+					</div>
+				</div>
+				<!-- /Profile Sidebar -->
+			</div>
+			<div class="col-lg-8 col-xl-9">
+				<div class="doc-review review-listing custom-edit-service">
+
+					<div class="row mb-5">
+						<div class="col">
+							<ul class="nav nav-tabs nav-tabs-solid">
+								<li class="nav-item">
+									<a class="nav-link" href="{% url 'Doctors:doctor_blog' %}">Active Blog</a>
+								</li>
+								<li class="nav-item">
+									<a class="nav-link" href="{% url 'Doctors:doctor_pending_blog' %}">Pending Blog</a>
+								</li>
+							</ul>
+						</div>
+						<div class="col-auto">
+							<a class="btn btn-primary btn-sm" href="{% url 'Doctors:add_blog' %}"><i
+									class="fas fa-plus me-1"></i> Add Blog</a>
+						</div>
+					</div>
+
+					<!-- Edit Blog -->
+					<div class="card">
+						<div class="card-body">
+							<h3 class="pb-3">Edit Blog</h3>
+
+							<form method="post" enctype="multipart/form-data" autocomplete="off">
+								{% csrf_token %}
+
+								<div class="service-fields mb-3">
+									<div class="row">
+										<div class="col-lg-12">
+											<div class="mb-3">
+												<label class="mb-2">Blog Title <span class="text-danger">*</span></label>
+												{{ form.title }}
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="service-fields mb-3">
+									<div class="row">
+										<div class="col-lg-12">
+											<div class="mb-3">
+												<label class="mb-2">Description <span class="text-danger">*</span></label>
+												{{ form.description }}
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="service-fields mb-3">
+									<div class="row">
+										<div class="col-lg-12">
+											<div class="mb-3">
+												<label class="mb-2">Blog Image</label>
+												{% if blog.image %}
+												<div class="mb-2">
+													<img src="{{ blog.image.url }}" alt="Current Image" class="img-fluid" style="max-height: 200px;">
+												</div>
+												{% endif %}
+												{{ form.image }}
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="submit-section">
+									<button class="btn btn-primary submit-btn" type="submit">Update Blog</button>
+									<a href="{% url 'Doctors:doctor_blog' %}" class="btn btn-secondary submit-btn ms-2">Cancel</a>
+								</div>
+							</form>
+
+						</div>
+					</div>
+					<!-- /Edit Blog -->
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Content -->
+{% endblock %}

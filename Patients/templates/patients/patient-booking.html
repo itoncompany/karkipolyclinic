@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Book Appointment - Dr. {{ doctor.user.first_name }} {{ doctor.user.last_name }}{% endblock %}
+
+{% block main_content %}
+
+<div class="doctor-content">
+	<div class="container">
+		<div class="row">
+			<div class="col-lg-10 mx-auto">
+				<div class="booking-wizard">
+					<ul class="form-wizard-steps d-sm-flex align-items-center justify-content-center" id="progressbar2">
+						<li class="progress-active">
+							<div class="profile-step">
+								<span class="multi-steps">1</span>
+								<div class="step-section">
+									<h6>Specialty</h6>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="profile-step">
+								<span class="multi-steps">2</span>
+								<div class="step-section">
+									<h6>Date & Time</h6>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="profile-step">
+								<span class="multi-steps">3</span>
+								<div class="step-section">
+									<h6>Basic Information</h6>
+								</div>
+							</div>
+						</li>
+						<li>
+							<div class="profile-step">
+								<span class="multi-steps">4</span>
+								<div class="step-section">
+									<h6>Confirmation</h6>
+								</div>
+							</div>
+						</li>
+					</ul>
+				</div>
+
+				<form method="POST" enctype="multipart/form-data" action="{% url 'Patients:patient_booking' doctor.id %}">
+				{% csrf_token %}
+
+				<div class="booking-widget multistep-form mb-5">
+
+					<!-- Step 1: Select Speciality -->
+					<fieldset id="first">
+						<div class="card booking-card mb-0">
+							<div class="card-header">
+								<div class="booking-header pb-0">
+									<div class="card mb-0">
+										<div class="card-body">
+											<div class="d-flex align-items-center flex-wrap rpw-gap-2 row-gap-2">
+												<span class="avatar avatar-xxxl avatar-rounded me-2 flex-shrink-0">
+													<img src="{{ doctor.profile_image_url }}" alt="Dr. {{ doctor.full_name }}">
+												</span>
+												<div>
+													<h4 class="mb-1">Dr. {{ doctor.full_name }}</h4>
+													<p class="text-indigo mb-3 fw-medium">{{ doctor.designation|capfirst }}</p>
+													{% if doctor.address %}
+														<p class="mb-0"><i class="isax isax-location me-2"></i>{{ doctor.address|capfirst }}</p>
+													{% endif %}
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-body booking-body">
+								<div class="card mb-0">
+									<div class="card-body pb-1">
+										<div class="mb-4 pb-4 border-bottom">
+											<label class="form-label">Select Speciality</label>
+											<select class="select" name="speciality_id">
+												<option value="">-- Select Speciality --</option>
+												{% for spec in specialities %}
+													<option value="{{ spec.id }}">{{ spec.get_speciality_display }} - {{ spec.get_service_display }}
+														{% if spec.price %}(Rs. {{ spec.price }}){% endif %}
+													</option>
+												{% endfor %}
+												{% if not specialities %}
+													<option value="" disabled>No specialities available</option>
+												{% endif %}
+											</select>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-footer">
+								<div class="d-flex align-items-center flex-wrap rpw-gap-2 justify-content-between">
+									<a href="{% url 'Doctors:doctor_profile' doctor.id %}"
+										class="btn btn-md btn-dark inline-flex align-items-center rounded-pill">
+										<i class="isax isax-arrow-left-2 me-1"></i>
+										Back to Profile
+									</a>
+									<a href="javascript:void(0);"
+										class="btn btn-md btn-primary-gradient next_btns inline-flex align-items-center rounded-pill">
+										Select Date & Time
+										<i class="isax isax-arrow-right-3 ms-1"></i>
+									</a>
+								</div>
+							</div>
+						</div>
+					</fieldset>
+
+					<!-- Step 2: Date & Time -->
+					<fieldset>
+						<div class="card booking-card mb-0">
+							<div class="card-header">
+								<div class="booking-header pb-0">
+									<div class="card mb-0">
+										<div class="card-body">
+											<div class="d-flex align-items-center flex-wrap rpw-gap-2 mb-4 row-gap-2">
+												<span class="avatar avatar-xxxl avatar-rounded me-2 flex-shrink-0">
+													<img src="{{ doctor.profile_image_url }}" alt="Dr. {{ doctor.full_name }}">
+												</span>
+												<div>
+													<h4 class="mb-1">Dr. {{ doctor.full_name }}</h4>
+													<p class="text-indigo mb-3 fw-medium">{{ doctor.designation|capfirst }}</p>
+													{% if doctor.address %}
+														<p class="mb-0"><i class="isax isax-location me-2"></i>{{ doctor.address|capfirst }}</p>
+													{% endif %}
+												</div>
+											</div>
+											<h6 class="mb-2">Booking Info</h6>
+											<div class="row gx-2 gy-3">
+												{% if specialities %}
+												<div class="col-lg-3 col-sm-6">
+													<div>
+														<h6 class="fs-14 fw-medium mb-1">Speciality</h6>
+														<p class="mb-0">{{ specialities.first.get_speciality_display }}</p>
+													</div>
+												</div>
+												<div class="col-lg-3 col-sm-6">
+													<div>
+														<h6 class="fs-14 fw-medium mb-1">Service</h6>
+														<p class="mb-0">{{ specialities.first.get_service_display }}</p>
+													</div>
+												</div>
+												{% endif %}
+												{% if doctor.consultation_fee %}
+												<div class="col-lg-3 col-sm-6">
+													<div>
+														<h6 class="fs-14 fw-medium mb-1">Consultation Fee</h6>
+														<p class="mb-0">Rs. {{ doctor.consultation_fee }}</p>
+													</div>
+												</div>
+												{% endif %}
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-body booking-body">
+								<div class="card mb-0">
+									<div class="card-body pb-1">
+										<div class="row">
+											<div class="col-lg-5">
+												<div class="card">
+													<div class="card-body p-2 pt-3">
+														<div id="datetimepickershow"></div>
+														<input type="hidden" name="appointment_date" id="appointment_date_input">
+													</div>
+												</div>
+											</div>
+											<div class="col-lg-7">
+												<div class="card booking-wizard-slots">
+													<div class="card-body">
+														{% if morning_slots %}
+														<div class="book-title">
+															<h6 class="fs-14 mb-2">Morning</h6>
+														</div>
+														<div class="token-slot mt-2 mb-2">
+															{% for slot in morning_slots %}
+															<div class="form-check-inline visits me-0">
+																<label class="visit-btns">
+																	<input type="radio" class="form-check-input" name="time_slot_id" value="{{ slot.id }}">
+																	<span class="visit-rsn">
+																		{{ slot.start_time|time:"h:i A" }}
+																	</span>
+																</label>
+															</div>
+															{% endfor %}
+														</div>
+														{% endif %}
+														{% if afternoon_slots %}
+														<div class="book-title">
+															<h6 class="fs-14 mb-2">Afternoon</h6>
+														</div>
+														<div class="token-slot mt-2 mb-2">
+															{% for slot in afternoon_slots %}
+															<div class="form-check-inline visits me-0">
+																<label class="visit-btns">
+																	<input type="radio" class="form-check-input" name="time_slot_id" value="{{ slot.id }}">
+																	<span class="visit-rsn">
+																		{{ slot.start_time|time:"h:i A" }}
+																	</span>
+																</label>
+															</div>
+															{% endfor %}
+														</div>
+														{% endif %}
+														{% if evening_slots %}
+														<div class="book-title">
+															<h6 class="fs-14 mb-2">Evening</h6>
+														</div>
+														<div class="token-slot mt-2 mb-2">
+															{% for slot in evening_slots %}
+															<div class="form-check-inline visits me-0">
+																<label class="visit-btns">
+																	<input type="radio" class="form-check-input" name="time_slot_id" value="{{ slot.id }}">
+																	<span class="visit-rsn">
+																		{{ slot.start_time|time:"h:i A" }}
+																	</span>
+																</label>
+															</div>
+															{% endfor %}
+														</div>
+														{% endif %}
+														{% if not morning_slots and not afternoon_slots and not evening_slots %}
+															<p class="text-muted">No available time slots for this doctor.</p>
+														{% endif %}
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-footer">
+								<div class="d-flex align-items-center flex-wrap rpw-gap-2 justify-content-between">
+									<a href="javascript:void(0);"
+										class="btn btn-md btn-dark prev_btns inline-flex align-items-center rounded-pill">
+										<i class="isax isax-arrow-left-2 me-1"></i>
+										Back
+									</a>
+									<a href="javascript:void(0);"
+										class="btn btn-md btn-primary-gradient next_btns inline-flex align-items-center rounded-pill">
+										Add Basic Information
+										<i class="isax isax-arrow-right-3 ms-1"></i>
+									</a>
+								</div>
+							</div>
+						</div>
+					</fieldset>
+
+					<!-- Step 3: Basic Information -->
+					<fieldset>
+						<div class="card booking-card mb-0">
+							<div class="card-header">
+								<div class="booking-header pb-0">
+									<div class="card mb-0">
+										<div class="card-body">
+											<div class="d-flex align-items-center flex-wrap rpw-gap-2 mb-4 row-gap-2">
+												<span class="avatar avatar-xxxl avatar-rounded me-2 flex-shrink-0">
+													<img src="{{ doctor.profile_image_url }}" alt="Dr. {{ doctor.full_name }}">
+												</span>
+												<div>
+													<h4 class="mb-1">Dr. {{ doctor.full_name }}</h4>
+													<p class="text-indigo mb-3 fw-medium">{{ doctor.designation|capfirst }}</p>
+													{% if doctor.address %}
+														<p class="mb-0"><i class="isax isax-location me-2"></i>{{ doctor.address|capfirst }}</p>
+													{% endif %}
+												</div>
+											</div>
+											{% if doctor.consultation_fee %}
+												<h6 class="mb-2">Consultation Fee: Rs. {{ doctor.consultation_fee }}</h6>
+											{% endif %}
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-body booking-body">
+								<div class="card mb-0">
+									<div class="card-body pb-1">
+										<div class="row">
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">First Name</label>
+													<input type="text" class="form-control" value="{{ patient.user.first_name }}" readonly>
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Last Name</label>
+													<input type="text" class="form-control" value="{{ patient.user.last_name }}" readonly>
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Email Address</label>
+													<input type="text" class="form-control" value="{{ patient.user.email }}" readonly>
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Patient Unique ID</label>
+													<input type="text" class="form-control" value="{{ patient.unique_identifier }}" readonly>
+												</div>
+											</div>
+											
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Location</label>
+													<input type="text" class="form-control" value="{{ patient.address }}" name="location">
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Primary Contact Number</label>
+													<input type="text" class="form-control" value="{{ patient.phone_number }}" name="contact_number">
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Patient Type</label>
+													<select class="form-select" name="patient_type" id="patient_type_select">
+														<option value="opd">OPD</option>
+														<option value="ipd">IPD / Ward</option>
+														<option value="emergency">Emergency</option>
+													</select>
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Appointment For</label>
+													<select class="form-select" name="appointment_for" id="appointment_for_select">
+														<option value="self">Self</option>
+														<option value="student">Student</option>
+													</select>
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Ward / Desk</label>
+													<input type="text" class="form-control" name="ward_name" id="ward_name_input" value="OPD" placeholder="OPD, Cabin 2, Emergency, Ward A">
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Symptoms</label>
+													<input type="text" class="form-control" name="symptoms" placeholder="e.g. Headache, Fever">
+												</div>
+											</div>
+											<div class="col-lg-4 col-md-6">
+												<div class="mb-3">
+													<label class="form-label">Attachment</label>
+													<input type="file" class="form-control" name="attachment">
+												</div>
+											</div>
+											<div class="col-lg-12">
+												<div class="mb-3">
+													<label class="form-label">Reason for Visit</label>
+													<textarea class="form-control" rows="3" name="reason" placeholder="Describe your reason for visiting..."></textarea>
+												</div>
+											</div>
+											<div class="col-lg-12 d-none" id="student-details-card">
+												<div class="border rounded p-3 bg-light">
+													<h6 class="mb-3">Student and Nominee Details</h6>
+													<div class="row">
+														<div class="col-lg-4 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">Student Name</label>
+																<input type="text" class="form-control" name="student_name" placeholder="Enter student name">
+															</div>
+														</div>
+														<div class="col-lg-4 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">Student Age</label>
+																<input type="number" min="0" class="form-control" name="student_age" placeholder="Age">
+															</div>
+														</div>
+														<div class="col-lg-4 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">Student Contact</label>
+																<input type="text" class="form-control" name="student_contact_number" placeholder="Student contact number">
+															</div>
+														</div>
+														<div class="col-lg-6 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">School / College Name</label>
+																<input type="text" class="form-control" name="student_school_name" placeholder="Enter school or college name">
+															</div>
+														</div>
+														<div class="col-lg-6 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">Class / Grade</label>
+																<input type="text" class="form-control" name="student_class_name" placeholder="Enter class or grade">
+															</div>
+														</div>
+														<div class="col-lg-4 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">Nominee Name</label>
+																<input type="text" class="form-control" name="nominee_name" placeholder="Guardian or nominee name">
+															</div>
+														</div>
+														<div class="col-lg-4 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">Nominee Relationship</label>
+																<input type="text" class="form-control" name="nominee_relationship" placeholder="Parent, guardian, etc.">
+															</div>
+														</div>
+														<div class="col-lg-4 col-md-6">
+															<div class="mb-3">
+																<label class="form-label">Nominee Contact</label>
+																<input type="text" class="form-control" name="nominee_contact_number" placeholder="Nominee phone number">
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-footer">
+								<div class="d-flex align-items-center flex-wrap rpw-gap-2 justify-content-between">
+									<a href="javascript:void(0);"
+										class="btn btn-md btn-dark prev_btns inline-flex align-items-center rounded-pill">
+										<i class="isax isax-arrow-left-2 me-1"></i>
+										Back
+									</a>
+									<a href="javascript:void(0);"
+										class="btn btn-md btn-primary-gradient next_btns inline-flex align-items-center rounded-pill">
+										Review & Confirm
+										<i class="isax isax-arrow-right-3 ms-1"></i>
+									</a>
+								</div>
+							</div>
+						</div>
+					</fieldset>
+
+					<!-- Step 4: Confirmation -->
+					<fieldset>
+						<div class="card booking-card mb-0">
+							<div class="card-header">
+								<div class="booking-header pb-0">
+									<div class="card mb-0">
+										<div class="card-body">
+											<div class="d-flex align-items-center flex-wrap rpw-gap-2 row-gap-2">
+												<span class="avatar avatar-xxxl avatar-rounded me-2 flex-shrink-0">
+													<img src="{{ doctor.profile_image_url }}" alt="Dr. {{ doctor.full_name }}">
+												</span>
+												<div>
+													<h4 class="mb-1">Dr. {{ doctor.full_name }}</h4>
+													<p class="text-indigo mb-3 fw-medium">{{ doctor.designation|capfirst }}</p>
+													{% if doctor.address %}
+														<p class="mb-0"><i class="isax isax-location me-2"></i>{{ doctor.address|capfirst }}</p>
+													{% endif %}
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-body booking-body">
+								<div class="row">
+									<div class="col-lg-12">
+										<div class="card flex-fill mb-0">
+											<div class="card-body">
+												<h6 class="mb-3">Booking Summary</h6>
+												<div class="mb-3">
+													<label class="form-label">Doctor</label>
+													<div class="form-plain-text">Dr. {{ doctor.full_name }}</div>
+												</div>
+												<div class="mb-3">
+													<label class="form-label">Designation</label>
+													<div class="form-plain-text">{{ doctor.designation|capfirst }}</div>
+												</div>
+												{% if doctor.consultation_fee %}
+													<div class="pt-3 border-top booking-more-info">
+														<h6 class="mb-3">Payment Info</h6>
+														<div class="d-flex align-items-center flex-wrap rpw-gap-2 justify-content-between mb-2">
+															<p class="mb-0">Consultation Fee</p>
+															<span class="fw-medium d-block">Rs. {{ doctor.consultation_fee }}</span>
+														</div>
+													</div>
+													<div class="bg-primary d-flex align-items-center flex-wrap rpw-gap-2 justify-content-between p-3 rounded">
+														<h6 class="text-white">Total</h6>
+														<h6 class="text-white">Rs. {{ doctor.consultation_fee }}</h6>
+													</div>
+												{% endif %}
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="card-footer">
+								<div class="d-flex align-items-center flex-wrap rpw-gap-2 justify-content-between">
+									<a href="javascript:void(0);"
+										class="btn btn-md btn-dark prev_btns inline-flex align-items-center rounded-pill">
+										<i class="isax isax-arrow-left-2 me-1"></i>
+										Back
+									</a>
+									<button type="submit"
+										class="btn btn-md btn-primary-gradient inline-flex align-items-center rounded-pill">
+										Confirm Booking
+										<i class="isax isax-tick-circle ms-1"></i>
+									</button>
+								</div>
+							</div>
+						</div>
+					</fieldset>
+
+				</div>
+				</form>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+	// Initialize inline calendar datepicker
+	if ($('#datetimepickershow').length) {
+		$('#datetimepickershow').datetimepicker({
+			format: 'YYYY-MM-DD',
+			inline: true,
+			minDate: moment(),
+			defaultDate: moment()
+		});
+		// Set initial date
+		$('#appointment_date_input').val(moment().format('YYYY-MM-DD'));
+		// Update hidden input when date changes
+		$('#datetimepickershow').on('dp.change', function(e) {
+			$('#appointment_date_input').val(e.date.format('YYYY-MM-DD'));
+		});
+	}
+
+	function toggleStudentFields() {
+		const isStudent = $('#appointment_for_select').val() === 'student';
+		$('#student-details-card').toggleClass('d-none', !isStudent);
+	}
+
+	function syncWardDefaults() {
+		const patientType = $('#patient_type_select').val();
+		const wardInput = $('#ward_name_input');
+		if (patientType === 'opd' && (!wardInput.val() || wardInput.val() === 'Emergency')) {
+			wardInput.val('OPD');
+		} else if (patientType === 'emergency' && (!wardInput.val() || wardInput.val() === 'OPD')) {
+			wardInput.val('Emergency');
+		} else if (patientType === 'ipd' && (wardInput.val() === 'OPD' || wardInput.val() === 'Emergency')) {
+			wardInput.val('');
+		}
+	}
+
+	$('#appointment_for_select').on('change', toggleStudentFields);
+	$('#patient_type_select').on('change', syncWardDefaults);
+	toggleStudentFields();
+	syncWardDefaults();
+
+});
+</script>
+{% endblock %}

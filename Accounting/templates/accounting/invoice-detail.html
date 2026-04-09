@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Invoice {{ billing_record.invoice_number }}{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item"><a href="{% url 'Accounting:patient-invoices' %}">Billing Reports</a></li>
+						<li class="breadcrumb-item active">{{ billing_record.invoice_number }}</li>
+					</ol>
+					<h2 class="breadcrumb-title">Invoice Details</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+
+<div class="content doctor-content">
+	<div class="container">
+		<div class="row">
+			{% include 'patients/partials/_sidebar.html' %}
+
+			<div class="col-lg-8 col-xl-9">
+				<div class="dashboard-header flex-wrap">
+					<div>
+						<h3>{{ billing_record.invoice_number }}</h3>
+						<p class="text-muted mb-0">Patient ID: {{ billing_record.patient_number }}</p>
+					</div>
+					<div class="d-flex gap-2">
+						<a href="{% url 'Accounting:patient-invoices' %}" class="btn btn-outline-secondary">Back</a>
+						<a href="{% url 'Accounting:download-invoice' billing_record.invoice_number %}" class="btn btn-primary">
+							<i class="fa-solid fa-download me-2"></i>Download PDF
+						</a>
+					</div>
+				</div>
+
+				<div class="card mb-4">
+					<div class="card-body">
+						<div class="row">
+							<div class="col-md-6">
+								<h5 class="mb-3">Billing Summary</h5>
+								<p><strong>Invoice Number:</strong> {{ billing_record.invoice_number }}</p>
+								<p><strong>Reference Number:</strong> {{ billing_record.reference_number|default:"-" }}</p>
+								<p><strong>Invoice Date:</strong> {{ billing_record.date|date:"d M Y" }}</p>
+								<p><strong>Service Date:</strong> {{ billing_record.service_date|date:"d M Y"|default:"-" }}</p>
+							</div>
+							<div class="col-md-6">
+								<h5 class="mb-3">Patient & Provider</h5>
+								<p><strong>Patient:</strong> {{ billing_record.patient.display_name }}</p>
+								<p><strong>Patient ID:</strong> {{ billing_record.patient_number }}</p>
+								<p><strong>Provider:</strong> {{ billing_record.display_provider }}</p>
+								<p><strong>Status:</strong>
+									<span class="badge {% if billing_record.payment_status == 'paid' %}bg-success-light{% elif billing_record.payment_status == 'cancelled' %}bg-danger-light{% else %}bg-warning-light{% endif %}">
+										{{ billing_record.get_payment_status_display }}
+									</span>
+								</p>
+							</div>
+						</div>
+						{% if billing_record.notes %}
+						<div class="alert alert-light mt-3 mb-0">
+							<strong>Notes:</strong> {{ billing_record.notes }}
+						</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Invoice Items</h5>
+					</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-hover table-center mb-0">
+								<thead>
+									<tr>
+										<th>Description</th>
+										<th>Category</th>
+										<th>Qty</th>
+										<th>Unit Price</th>
+										<th>Line Total</th>
+									</tr>
+								</thead>
+								<tbody>
+									{% for item in billing_record.items.all %}
+									<tr>
+										<td>{{ item.description }}</td>
+										<td>{{ item.get_category_display }}</td>
+										<td>{{ item.quantity }}</td>
+										<td>NPR {{ item.unit_price }}</td>
+										<td>NPR {{ item.line_total }}</td>
+									</tr>
+									{% empty %}
+									<tr>
+										<td colspan="5" class="text-center">No billing items available.</td>
+									</tr>
+									{% endfor %}
+								</tbody>
+								<tfoot>
+									<tr>
+										<td colspan="4" class="text-end"><strong>Subtotal</strong></td>
+										<td><strong>NPR {{ billing_record.subtotal }}</strong></td>
+									</tr>
+									<tr>
+										<td colspan="4" class="text-end">Tax</td>
+										<td>NPR {{ billing_record.tax_amount }}</td>
+									</tr>
+									<tr>
+										<td colspan="4" class="text-end">Discount</td>
+										<td>NPR {{ billing_record.discount_amount }}</td>
+									</tr>
+									<tr>
+										<td colspan="4" class="text-end"><strong>Total</strong></td>
+										<td><strong class="text-primary">NPR {{ billing_record.total_amount }}</strong></td>
+									</tr>
+								</tfoot>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

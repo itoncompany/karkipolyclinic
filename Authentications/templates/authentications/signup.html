@@ -1,0 +1,43 @@
+{% extends "authentications/auth_base.html" %}
+{% load static %}
+
+{% block title %}Sign Up - Karki Polyclinic{% endblock %}
+
+{% block content %}
+<!-- Signup Chooser -->
+<div class="row justify-content-center">
+    <div class="col-lg-4 col-md-6">
+        <div class="account-content">
+            <div class="account-info">
+                <div class="login-title">
+                    <h3>Create Account</h3>
+                    <p>Choose your account type to get started.</p>
+                </div>
+                <div class="mb-3">
+                    <a href="{% url 'Authentications:patient_signup' %}" class="btn btn-primary-gradient w-100 mb-3">
+                        Sign Up as Patient
+                    </a>
+                </div>
+                <div class="mb-3">
+                    <a href="{% url 'Authentications:doctor_signup' %}" class="btn btn-outline-primary w-100">
+                        Sign Up as Doctor
+                    </a>
+                </div>
+                <div class="login-or">
+                    <span class="or-line"></span>
+                    <span class="span-or">or</span>
+                </div>
+                <div class="social-login-btn">
+                    <a href="{% url 'socialaccount_login' %}?process=login&provider=google" class="btn w-100">
+                        <img src="{% static 'assets/img/icons/google-icon.svg' %}" alt="google-icon">Sign up With Google
+                    </a>
+                </div>
+                <div class="account-signup">
+                    <p>Already have an account? <a href="{% url 'Authentications:login' %}">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Signup Chooser -->
+{% endblock %}

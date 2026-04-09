@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Laboratory - {{ site_info.site_name }}{% endblock %}
+
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar-two">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <h2 class="breadcrumb-title">Laboratory Services</h2>
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Laboratory</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lab Home Content -->
+<section class="section">
+    <div class="container">
+        <!-- Quick Info -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-3">
+                <div class="card text-center p-4 h-100">
+                    <i class="fas fa-vial fa-3x text-primary mb-3"></i>
+                    <h5>Wide Range of Tests</h5>
+                    <p class="text-muted">CBC, LFT, Renal, Lipid Profile, Serology and many more</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-center p-4 h-100">
+                    <i class="fas fa-clock fa-3x text-success mb-3"></i>
+                    <h5>Quick Reports</h5>
+                    <p class="text-muted">Get your lab reports within hours</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-center p-4 h-100">
+                    <i class="fas fa-home fa-3x text-info mb-3"></i>
+                    <h5>Home Collection</h5>
+                    <p class="text-muted">Sample collection available at your doorstep</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Popular Tests -->
+        {% if popular_tests %}
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>Popular Tests</h3>
+                    <a href="{% url 'Laboratory:lab-services' %}" class="btn btn-sm btn-outline-primary">View All Tests</a>
+                </div>
+            </div>
+            {% for test in popular_tests %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2">{{ test.category.get_name_display }}</span>
+                        <h6>{{ test.name }}</h6>
+                        {% if test.sample_type %}
+                        <p class="text-muted small mb-1"><i class="fas fa-flask me-1"></i>{{ test.sample_type }}</p>
+                        {% endif %}
+                        {% if test.turnaround_time %}
+                        <p class="text-muted small mb-2"><i class="fas fa-clock me-1"></i>{{ test.turnaround_time }}</p>
+                        {% endif %}
+                        <p class="fw-bold text-primary mb-2">{{ test.price_display }}</p>
+                        <a href="{% url 'Laboratory:add-test-to-cart' test.pk %}" class="btn btn-sm btn-primary w-100">
+                            <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Test Categories -->
+        {% if categories %}
+        <div class="row mb-5">
+            <div class="col-12 mb-4">
+                <h3>Test Categories</h3>
+            </div>
+            {% for cat in categories %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                <a href="{% url 'Laboratory:lab-services' %}?category={{ cat.name }}" class="text-decoration-none">
+                    <div class="card text-center p-3 h-100 hover-shadow">
+                        <i class="fas {{ cat.icon|default:'fa-microscope' }} fa-2x text-primary mb-2"></i>
+                        <h6>{{ cat.get_name_display }}</h6>
+                        <small class="text-muted">{{ cat.tests.count }} tests</small>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Health Packages -->
+        {% if packages %}
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>Health Packages</h3>
+                    <a href="{% url 'Laboratory:lab-packages' %}" class="btn btn-sm btn-outline-primary">View All Packages</a>
+                </div>
+            </div>
+            {% for pkg in packages %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100">
+                    {% if pkg.image %}
+                    <img src="{{ pkg.image.url }}" class="card-img-top" alt="{{ pkg.name }}" style="height:200px;object-fit:cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5>{{ pkg.name }}</h5>
+                        <p class="text-muted small">{{ pkg.description|truncatewords:20 }}</p>
+                        <p class="text-muted small"><i class="fas fa-vial me-1"></i>{{ pkg.test_count }} tests included</p>
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="h5 text-primary mb-0">NPR {{ pkg.price }}</span>
+                            {% if pkg.original_price %}
+                            <span class="text-muted text-decoration-line-through ms-2">NPR {{ pkg.original_price }}</span>
+                            <span class="badge bg-success ms-2">{{ pkg.discount_percentage }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'Laboratory:add-package-to-cart' pkg.pk %}" class="btn btn-primary w-100">
+                            <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Vitals{% endblock %}
+
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Patient</li>
+						<li class="breadcrumb-item active">Vitals</li>
+					</ol>
+					<h2 class="breadcrumb-title">Vitals</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content">
+	<div class="container">
+		<div class="row">
+			<!-- Profile Sidebar -->
+			{% include 'patients/partials/_sidebar.html' %}
+			<!-- /Profile Sidebar -->
+
+			<div class="col-lg-8 col-xl-9">
+				<div class="dashboard-header">
+					<h3>Vitals</h3>
+				</div>
+
+				{% if patients %}
+				<div class="dashboard-card w-100 medical-details-item">
+					<div class="dashboard-card-head medical-detail-head">
+						<div class="header-title">
+							<h6>Current Vitals</h6>
+						</div>
+						<div class="latest-update">
+							<p><i class="isax isax-calendar-tick5 me-2"></i>Last update : {{ patients.updated_at|date:"d M Y" }}</p>
+						</div>
+					</div>
+					<div class="dashboard-card-body">
+						<div class="row row-gap-3">
+							<div class="col-xl-2 col-lg-4 col-md-6">
+								<div class="health-records icon-red mb-0">
+									<span><i class="fa-solid fa-syringe"></i>Blood Pressure</span>
+									<h3>{{ patients.blood_pressure|default:"--" }}</h3>
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-4 col-md-6">
+								<div class="health-records icon-orange mb-0">
+									<span><i class="fa-solid fa-heart"></i>Heart Rate</span>
+									<h3>{{ patients.heart_rate|default:"--" }} <small>Bpm</small></h3>
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-4 col-md-6">
+								<div class="health-records icon-dark-blue mb-0">
+									<span><i class="fa-solid fa-notes-medical"></i>Glucose Level</span>
+									<h3>{{ patients.glucose_level|default:"--" }}</h3>
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-4 col-md-6">
+								<div class="health-records icon-amber mb-0">
+									<span><i class="fa-solid fa-temperature-high"></i>Body Temperature</span>
+									<h3>{{ patients.body_temperature|default:"--" }} <small>°C</small></h3>
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-4 col-md-6">
+								<div class="health-records icon-purple mb-0">
+									<span><i class="fa-solid fa-user-pen"></i>BMI</span>
+									<h3>{{ patients.bmi|default:"--" }} <small>kg/m²</small></h3>
+								</div>
+							</div>
+							<div class="col-xl-2 col-lg-4 col-md-6">
+								<div class="health-records icon-blue mb-0">
+									<span><i class="fa-solid fa-highlighter"></i>SpO2</span>
+									<h3>{{ patients.SpO2|default:"--" }}<small>%</small></h3>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Additional Health Info -->
+				<div class="row mt-4">
+					<div class="col-md-6">
+						<div class="dashboard-card">
+							<div class="dashboard-card-head">
+								<div class="header-title"><h6>Body Measurements</h6></div>
+							</div>
+							<div class="dashboard-card-body">
+								<table class="table mb-0">
+									<tbody>
+										<tr>
+											<td><strong>Weight</strong></td>
+											<td>{{ patients.weight|default:"--" }} {{ patients.weight_unit }}</td>
+										</tr>
+										<tr>
+											<td><strong>Height</strong></td>
+											<td>{{ patients.height|default:"--" }} {{ patients.height_unit }}</td>
+										</tr>
+										<tr>
+											<td><strong>Blood Type</strong></td>
+											<td>{{ patients.blood_type|default:"--" }}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="dashboard-card">
+							<div class="dashboard-card-head">
+								<div class="header-title"><h6>Medical Conditions</h6></div>
+							</div>
+							<div class="dashboard-card-body">
+								<table class="table mb-0">
+									<tbody>
+										<tr>
+											<td><strong>Allergies</strong></td>
+											<td>{{ patients.allergies|default:"None reported" }}</td>
+										</tr>
+										<tr>
+											<td><strong>Pre-existing Conditions</strong></td>
+											<td>
+												{% if patients.has_pre_existing_conditions %}
+												{{ patients.pre_existing_conditions|default:"Yes" }}
+												{% else %}
+												None
+												{% endif %}
+											</td>
+										</tr>
+										<tr>
+											<td><strong>On Medication</strong></td>
+											<td>{% if patients.is_on_medication %}Yes{% else %}No{% endif %}</td>
+										</tr>
+										{% if patients.is_pregnant %}
+										<tr>
+											<td><strong>Pregnancy</strong></td>
+											<td>{{ patients.pregnancy_month|default:"" }} months</td>
+										</tr>
+										{% endif %}
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+				{% else %}
+				<div class="text-center py-5">
+					<p class="text-muted">No vitals data available. Please update your profile.</p>
+				</div>
+				{% endif %}
+
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Content -->
+{% endblock %}

@@ -1,0 +1,59 @@
+<nav class="dashboard-menu">
+	<ul>
+		<li{% if sidebar_active == 'dashboard' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:doctor_dashboard' %}">
+				<i class="fa-solid fa-house"></i>
+				<span>Dashboard</span>
+			</a>
+		</li>
+		<li{% if sidebar_active == 'requests' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:doctor_request' %}">
+				<i class="fa-solid fa-clipboard-check"></i>
+				<span>Requests</span>
+				{% if pending_count %}<small class="unread-msg">{{ pending_count }}</small>{% endif %}
+			</a>
+		</li>
+		<li{% if sidebar_active == 'appointments' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:appointments' %}">
+				<i class="fa-solid fa-calendar-days"></i>
+				<span>Appointments</span>
+			</a>
+		</li>
+		<li{% if sidebar_active == 'timings' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:doctor_available_timings' %}">
+				<i class="fa-solid fa-clock"></i>
+				<span>Available Timings</span>
+			</a>
+		</li>
+		<li{% if sidebar_active == 'patients' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:my_patients' %}">
+				<i class="fa-solid fa-user-injured"></i>
+				<span>My Patients</span>
+			</a>
+		</li>
+		<li{% if sidebar_active == 'blog' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:doctor_blog' %}">
+				<i class="fa-solid fa-blog"></i>
+				<span>Blog</span>
+			</a>
+		</li>
+		<li{% if sidebar_active == 'profile_settings' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:doctor_profile_settings' %}">
+				<i class="fa-solid fa-gear"></i>
+				<span>Profile Settings</span>
+			</a>
+		</li>
+		<li{% if sidebar_active == 'change_password' %} class="active"{% endif %}>
+			<a href="{% url 'Doctors:doctor_change_password' %}">
+				<i class="fa-solid fa-key"></i>
+				<span>Change Password</span>
+			</a>
+		</li>
+		<li>
+			<a href="{% url 'Authentications:logout' %}">
+				<i class="fa-solid fa-right-from-bracket"></i>
+				<span>Logout</span>
+			</a>
+		</li>
+	</ul>
+</nav>

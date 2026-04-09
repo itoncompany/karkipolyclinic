@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Doctor-Profile-Settings{% endblock %}
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="/"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Doctor</li>
+						<li class="breadcrumb-item active">Doctor Profile</li>
+					</ol>
+					<h2 class="breadcrumb-title">Doctor Profile</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content doctor-content">
+	<div class="container">
+
+		<div class="row">
+			<div class="col-lg-4 col-xl-3 theiaStickySidebar">
+
+				<!-- Profile Sidebar -->
+				<div class="profile-sidebar doctor-sidebar profile-sidebar-new">
+					{% include 'doctors/partials/_profile_header.html' %}
+					<div class="dashboard-widget">
+						{% with sidebar_active='profile_settings' %}{% include 'doctors/partials/_sidebar.html' %}{% endwith %}
+					</div>
+				</div>
+				<!-- /Profile Sidebar -->
+
+			</div>
+			<div class="col-lg-8 col-xl-9">
+
+				<!-- Profile Settings -->
+				<div class="dashboard-header">
+					<h3>Profile Settings</h3>
+				</div>
+
+				{% if messages %}
+					{% for message in messages %}
+						<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+							{{ message }}
+							<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+						</div>
+					{% endfor %}
+				{% endif %}
+
+				<div class="setting-title">
+					<h5>Profile</h5>
+				</div>
+
+				<form method="POST" action="{% url 'Doctors:doctor_profile_settings' %}" enctype="multipart/form-data">
+					{% csrf_token %}
+
+					<!-- Profile Image -->
+					<div class="setting-card">
+						<div class="change-avatar img-upload">
+							<div class="profile-img">
+								{% if current_profile and current_profile.profile_image %}
+									<img src="{{ current_profile.profile_image.url }}" alt="Profile" style="width:80px;height:80px;border-radius:50%;object-fit:cover;">
+								{% else %}
+									<img src="{{ doctor.profile_image_url }}" alt="Profile" style="width:80px;height:80px;border-radius:50%;object-fit:cover;">
+								{% endif %}
+							</div>
+							<div class="upload-img">
+								<h5>Profile Image</h5>
+								<div class="imgs-load d-flex align-items-center">
+									<div class="change-photo">
+										Upload New
+										{{ profile_form.profile_image }}
+									</div>
+								</div>
+								<p class="form-text">Your Image should Below 4 MB, Accepted format jpg,png,svg</p>
+								{% if profile_form.profile_image.errors %}
+									<span class="text-danger">{{ profile_form.profile_image.errors.0 }}</span>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+
+					<!-- Information -->
+					<div class="setting-title">
+						<h5>Information</h5>
+					</div>
+					<div class="setting-card">
+						<div class="row">
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">First Name <span class="text-danger">*</span></label>
+									{{ user_form.first_name }}
+									{% if user_form.first_name.errors %}
+										<span class="text-danger">{{ user_form.first_name.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Last Name <span class="text-danger">*</span></label>
+									{{ user_form.last_name }}
+									{% if user_form.last_name.errors %}
+										<span class="text-danger">{{ user_form.last_name.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Display Name</label>
+									{{ doctor_form.display_name }}
+									{% if doctor_form.display_name.errors %}
+										<span class="text-danger">{{ doctor_form.display_name.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Designation</label>
+									{{ doctor_form.designation }}
+									{% if doctor_form.designation.errors %}
+										<span class="text-danger">{{ doctor_form.designation.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Phone Number <span class="text-danger">*</span></label>
+									{{ profile_form.phone }}
+									{% if profile_form.phone.errors %}
+										<span class="text-danger">{{ profile_form.phone.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Email Address</label>
+									{{ user_form.email }}
+									{% if user_form.email.errors %}
+										<span class="text-danger">{{ user_form.email.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Gender</label>
+									{{ doctor_form.gender }}
+									{% if doctor_form.gender.errors %}
+										<span class="text-danger">{{ doctor_form.gender.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Date of Birth</label>
+									{{ doctor_form.date_of_birth }}
+									{% if doctor_form.date_of_birth.errors %}
+										<span class="text-danger">{{ doctor_form.date_of_birth.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Consultation Fee</label>
+									{{ doctor_form.consultation_fee }}
+									{% if doctor_form.consultation_fee.errors %}
+										<span class="text-danger">{{ doctor_form.consultation_fee.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-12">
+								<div class="form-wrap">
+									<label class="form-label">Known Languages</label>
+									{{ doctor_form.known_languages }}
+									{% if doctor_form.known_languages.errors %}
+										<span class="text-danger">{{ doctor_form.known_languages.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-12">
+								<div class="form-wrap">
+									<label class="form-label">Address</label>
+									{{ doctor_form.address }}
+									{% if doctor_form.address.errors %}
+										<span class="text-danger">{{ doctor_form.address.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="col-lg-12">
+								<div class="form-wrap">
+									<label class="form-label">Bio</label>
+									{{ doctor_form.bio }}
+									{% if doctor_form.bio.errors %}
+										<span class="text-danger">{{ doctor_form.bio.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Settings -->
+					<div class="setting-title">
+						<h5>Settings</h5>
+					</div>
+					<div class="setting-card">
+						<div class="row">
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Availability</label>
+									{{ doctor_form.availability }}
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap d-flex align-items-center pt-4">
+									{{ doctor_form.accepting_new_patients }}
+									<label class="form-check-label ms-2">Accepting New Patients</label>
+								</div>
+							</div>
+							<div class="col-lg-4 col-md-6">
+								<div class="form-wrap">
+									<label class="form-label">Choose Employment</label>
+									{{ doctor_form.employment_type }}
+									{% if doctor_form.employment_type.errors %}
+										<span class="text-danger">{{ doctor_form.employment_type.errors.0 }}</span>
+									{% endif %}
+								</div>
+							</div>
+							
+						</div>
+					</div>
+
+					<div class="modal-btn text-end">
+						<a href="{% url 'Doctors:doctor_dashboard' %}" class="btn btn-gray">Cancel</a>
+						<button type="submit" class="btn btn-primary prime-btn">Save Changes</button>
+					</div>
+
+				</form>
+				<!-- /Profile Settings -->
+
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Content -->
+
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "authentications/auth_base.html" %}
+{% load static %}
+
+{% block title %}Sign In with Phone OTP - Karki Polyclinic{% endblock %}
+
+{% block content %}
+<!-- Login Phone OTP -->
+<div class="row justify-content-center">
+    <div class="col-lg-4 col-md-6">
+        <div class="account-content">
+            <div class="account-info">
+                <div class="login-title">
+                    <h3>Sign in</h3>
+                    <p>We'll send a confirmation code to your Phone.</p>
+                    <span>Sign in with <a href="{% url 'Authentications:login_email_otp' %}">Email</a></span>
+                </div>
+                <form method="POST" action="{% url 'Authentications:login_phone_otp' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input class="form-control form-control-lg group_formcontrol" name="phone" type="text" required>
+                    </div>
+                    <div class="mb-3">
+                        <button class="btn btn-primary-gradient w-100" type="submit">Send OTP</button>
+                    </div>
+                    <div class="login-or">
+                        <span class="or-line"></span>
+                        <span class="span-or">or</span>
+                    </div>
+                    <div class="mb-3">
+                        <a href="{% url 'Authentications:login_phone' %}" class="btn btn-light w-100">Sign in with Password</a>
+                    </div>
+                    <div class="social-login-btn">
+                        <a href="{% url 'socialaccount_login' %}?process=login&provider=google" class="btn w-100">
+                            <img src="{% static 'assets/img/icons/google-icon.svg' %}" alt="google-icon">Sign in With Google
+                        </a>
+                    </div>
+                    <div class="account-signup">
+                        <p>Don't have an account? <a href="{% url 'Authentications:signup' %}">Sign up</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /Login Phone OTP -->
+{% endblock %}

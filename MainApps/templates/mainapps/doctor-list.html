@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Doctor List{% endblock %}
+{% block act %}active{% endblock %}
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar overflow-visible">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="index.html"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item">Doctor</li>
+						<li class="breadcrumb-item active">Doctor List</li>
+					</ol>
+					<h2 class="breadcrumb-title">Doctor List</h2>
+				</nav>
+			</div>
+		</div>
+		
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<div class="content mt-5">
+	<div class="container">
+		
+		<div class="row">
+			<div class="col-lg-9">
+				
+				<div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+					<div class="doctor-filter-availability">
+						<p>Availability</p>
+						<div class="status-toggle status-tog">
+							<input type="checkbox" id="status_6" class="check">
+							<label for="status_6" class="checktoggle">checkbox</label>
+						</div>
+					</div>
+					
+				</div>
+				<div class="row">
+					{% for doctor in doctors %}
+					<div class="col-lg-12">
+						<div class="card doctor-list-card">
+							<div class="d-md-flex">
+								<div class="card-img card-img-hover">
+									<a href="doctor-profile.html"><img src="{{ doctor.get_display_image }}"
+											alt="{{ doctor.display_name }}"></a>
+									<div class="grid-overlay-item d-flex align-items-center justify-content-between">
+										<span class="badge bg-orange"><i class="fa-solid fa-star me-1"></i>4.8</span> <a
+											href="javascript:void(0)" class="fav-icon"><i class="fa fa-heart"></i></a>
+									</div>
+								</div>
+
+								<div class="card-body p-0">
+									<div class="d-flex align-items-center justify-content-between border-bottom p-3">
+										<a href="#" class="text-teal fw-medium fs-14">
+											{{ doctor.primary_speciality.get_speciality_display|default:"General Physician" }}
+										</a>
+										<span
+											class="badge {% if doctor.availability == 'available' %}bg-success-light{% else %}bg-danger-light{% endif %} d-inline-flex align-items-center">
+											<i class="fa-solid fa-circle fs-5 me-1"></i>
+											{{ doctor.get_availability_display }}
+										</span>
+									</div>
+
+									<div class="p-3">
+										<div class="doctor-info-detail pb-3">
+											<div class="row align-items-center gy-3">
+												<div class="col-sm-6">
+													<div>
+														<h6 class="d-flex align-items-center mb-1">
+															<a href="doctor-profile.html">Dr. 
+																{{doctor.user.first_name|capfirst }} {{doctor.user.last_name|capfirst }}
+															</a>
+															<i class="isax isax-tick-circle5 text-success ms-2"></i>
+														</h6>
+														<p class="mb-2">{{ doctor.designation|capfirst }}</p>
+
+														{% if doctor.address %}
+														<p class="d-flex align-items-center mb-0 fs-14">
+															<i class="isax isax-location me-2"></i>
+															{{ doctor.address|truncatechars:30 }}
+															<a class="ms-2"
+																href="https://www.google.com/maps/search/?api=1&query={{ site_info.address|urlencode }}"
+																target="_blank">
+																<span class="map-link text-primary"><i
+																		class="fa-solid fa-location-dot"></i>
+																	View</span>
+															</a>
+														</p>
+														{% endif %}
+													</div>
+												</div>
+												<div class="col-sm-6">
+													<div>
+														<p class="d-flex align-items-center mb-0 fs-14 mb-2">
+															<i class="isax isax-language-circle text-dark me-2"></i>
+															{{ doctor.known_languages|default:"English" | capfirst }}
+														</p>
+														<p class="d-flex align-items-center mb-0 fs-14">
+															<i class="isax isax-archive-14 text-dark me-2"></i>
+															{{ doctor.experience_display }} 
+														</p>
+													</div>
+												</div>
+											</div>
+										</div>
+
+										<div
+											class="d-flex align-items-center justify-content-between flex-wrap row-gap-3 mt-3">
+											<div class="d-flex align-items-center flex-wrap row-gap-3">
+												<div class="me-3">
+													<p class="mb-1">Consultation Fees</p>
+													<h3 class="text-orange">
+														Rs. {{ doctor.consultation_fee|default:"0"}}
+													</h3>
+												</div>
+											</div>
+											<a href="{% url 'Patients:patient_booking' doctor.id %}"
+												class="btn btn-md btn-primary-gradient d-inline-flex align-items-center rounded-pill">
+												<i class="isax isax-calendar-1 me-2"></i>
+												Book Appointment
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					{% endfor %}
+					
+				</div>
+			</div>
+			<div class="col-lg-3">
+				<div id="map-container" class="map-listing mb-4" style="position: sticky; top: 20px;">
+					<div class="ratio ratio-1x1" style="height: 900px; min-height: 400px;">
+						<iframe 
+							src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d56516.317136142614!2d85.28493328777296!3d27.708954252286755!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb198a307baabf%3A0xb5137c1bf18db1ea!2sKathmandu%2044600!5e0!3m2!1sen!2snp!4v1775304379319!5m2!1sen!2snp" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" 
+							style="border:0; width: 100%; height: 100%; border-radius: 15px;" 
+							allowfullscreen="" 
+							loading="lazy" 
+							referrerpolicy="no-referrer-when-downgrade">
+						</iframe>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+{% endblock %}

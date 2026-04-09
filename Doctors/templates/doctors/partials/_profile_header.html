@@ -1,0 +1,38 @@
+<div class="widget-profile pro-widget-content">
+	<div class="profile-info-widget">
+		<a href="" class="booking-doc-img">
+			{% if doctor.profile_image_url %}
+				<img src="{{ doctor.profile_image_url }}" alt="User Image">
+			{% else %}
+				<div style="width:80px;height:80px;background:#f0f4f9;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+					<i class="fa-solid fa-user-doctor" style="font-size:32px;color:#0d6efd;"></i>
+				</div>
+			{% endif %}
+		</a>
+		<div class="profile-det-info">
+			<h3><a href="">Dr. {{ doctor.display_name|default:user.get_full_name }}</a></h3>
+			<div class="patient-details">
+				{% if doctor.designation %}
+					<h5 class="mb-0">{{ doctor.designation|capfirst }}</h5>
+				{% endif %}
+				<h5 class="mb-0">Doctor ID : {{ doctor.unique_identifier }}</h5>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="doctor-available-head">
+	<div class="input-block input-block-new">
+		<label class="form-label">Availability</label>
+		<div class="d-flex align-items-center gap-2">
+			{% if doctor.availability == 'available' %}
+				<span class="badge bg-success-light d-inline-flex align-items-center">
+					<i class="fa-solid fa-circle fs-5 me-1"></i> Available
+				</span>
+			{% else %}
+				<span class="badge bg-danger-light d-inline-flex align-items-center">
+					<i class="fa-solid fa-circle fs-5 me-1"></i> Not Available
+				</span>
+			{% endif %}
+		</div>
+	</div>
+</div>

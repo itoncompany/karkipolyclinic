@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}All Invoices - Accounting{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="fa-solid fa-house"></i></a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Accounting:accounting-dashboard' %}">Accounting</a></li>
+                        <li class="breadcrumb-item active">All Invoices</li>
+                    </ol>
+                    <h2 class="breadcrumb-title">All Invoices</h2>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container">
+        <!-- Search & Filter -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Search</label>
+                        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Invoice #, patient name, title...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Source</label>
+                        <select name="source" class="form-select">
+                            <option value="">All Sources</option>
+                            <option value="appointment" {% if source_filter == 'appointment' %}selected{% endif %}>Appointment</option>
+                            <option value="laboratory" {% if source_filter == 'laboratory' %}selected{% endif %}>Laboratory</option>
+                            <option value="pharmacy" {% if source_filter == 'pharmacy' %}selected{% endif %}>Pharmacy</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+                            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-search"></i> Filter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-between mb-3">
+            <div>
+                <a href="{% url 'Accounting:accounting-dashboard' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+            </div>
+            <div>
+                <a href="{% url 'Accounting:create-billing' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create New Invoice</a>
+            </div>
+        </div>
+
+        <!-- Records Table -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Patient</th>
+                                <th>Patient ID</th>
+                                <th>Source</th>
+                                <th>Provider</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td><strong>{{ record.invoice_number }}</strong></td>
+                                <td>{{ record.patient.display_name }}</td>
+                                <td>{{ record.patient_number }}</td>
+                                <td>
+                                    <span class="badge {% if record.source_type == 'appointment' %}bg-primary{% elif record.source_type == 'laboratory' %}bg-info{% else %}bg-success{% endif %}">
+                                        {{ record.source_label }}
+                                    </span>
+                                </td>
+                                <td>{{ record.display_provider }}</td>
+                                <td>
+                                    <span class="badge {% if record.payment_status == 'paid' %}bg-success{% elif record.payment_status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                        {{ record.get_payment_status_display }}
+                                    </span>
+                                </td>
+                                <td><strong>NPR {{ record.total_amount }}</strong></td>
+                                <td>{{ record.date|date:"d M Y" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'Accounting:billing-detail' record.invoice_number %}" class="btn btn-outline-primary" title="View"><i class="fa-solid fa-eye"></i></a>
+                                        <a href="{% url 'Accounting:edit-billing' record.invoice_number %}" class="btn btn-outline-warning" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                                        <a href="{% url 'Accounting:admin-download-invoice' record.invoice_number %}" class="btn btn-outline-info" title="Download PDF"><i class="fa-solid fa-download"></i></a>
+                                        <button type="button" class="btn btn-outline-danger" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal{{ record.pk }}"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+
+                                    <!-- Delete Modal -->
+                                    <div class="modal fade" id="deleteModal{{ record.pk }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Delete Invoice</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Are you sure you want to delete invoice <strong>{{ record.invoice_number }}</strong>?
+                                                    This action cannot be undone.
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <form method="post" action="{% url 'Accounting:delete-billing' record.invoice_number %}">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="9" class="text-center text-muted py-4">No billing records found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

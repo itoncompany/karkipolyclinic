@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Pharmacy Products - {{ site_info.site_name }}{% endblock %}
+
+{% block main_content %}
+<div class="breadcrumb-bar-two">
+    <div class="container">
+        <div class="row align-items-center inner-banner">
+            <div class="col-md-12 col-12 text-center">
+                <h2 class="breadcrumb-title">Pharmacy Products</h2>
+                <nav aria-label="breadcrumb" class="page-breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'Pharmacy:pharmacy-home' %}">Pharmacy</a></li>
+                        <li class="breadcrumb-item active">Products</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-7">
+                        <form method="get" class="d-flex gap-2">
+                            {% if selected_category %}
+                            <input type="hidden" name="category" value="{{ selected_category }}">
+                            {% endif %}
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search medicines, brands, or product details">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-lg-5 text-lg-end">
+                        <a href="{% url 'Pharmacy:cart' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-shopping-cart me-1"></i>View Cart
+                        </a>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="{% url 'Pharmacy:shop-products' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+                       class="btn {% if not selected_category %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        All Categories
+                    </a>
+                    {% for category in categories %}
+                    <a href="{% url 'Pharmacy:shop-products' %}?category={{ category.value }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                       class="btn {% if selected_category == category.value %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        {{ category.label }} ({{ category.count }})
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                <div class="deals-item-thirteen h-100">
+                    <div class="delas-overlay">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid img-1">
+                        {% else %}
+                        <img src="{% static 'assets/img/doctors/pills-img-1.png' %}" alt="{{ product.name }}" class="img-fluid img-1">
+                        {% endif %}
+                        <div class="delas-badge">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if product.discount_percentage > 0 %}
+                                <span class="percent">-{{ product.discount_percentage }}%</span>
+                                {% endif %}
+                                <span class="text">
+                                    <i class="isax isax-discount-circle me-1"></i>{{ product.get_category_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="deals-content">
+                        <div class="title">
+                            <h3 class="custom-title">
+                                <a href="{% url 'Pharmacy:product-detail' product.pk %}">{{ product.name }}</a>
+                            </h3>
+                            <p class="description">
+                                {% if product.manufacturer %}
+                                {{ product.manufacturer }}
+                                {% else %}
+                                {{ product.pharmacy.name }}
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="price-item">
+                            <h4 class="count-price">
+                                NPR {{ product.price }}
+                                {% if product.original_price %}
+                                <span>NPR {{ product.original_price }}</span>
+                                {% endif %}
+                            </h4>
+                            {% if product.stock_quantity > 0 %}
+                            <span class="count">{{ product.stock_quantity }} in stock</span>
+                            {% else %}
+                            <span class="count text-danger">Out of stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="deals-footer">
+                        <a href="{% url 'Pharmacy:product-detail' product.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                        {% if product.stock_quantity > 0 and not product.is_expired %}
+                        <a href="{% url 'Pharmacy:add-to-cart' product.pk %}?next={{ request.get_full_path|urlencode }}" class="btn theme-12-btn">
+                            <i class="isax isax-shopping-cart ms-2"></i>Add to Cart
+                        </a>
+                        {% else %}
+                        <span class="btn btn-secondary disabled">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-capsules fa-3x text-muted mb-3"></i>
+                        <h4 class="mb-2">No matching products found</h4>
+                        <p class="text-muted mb-3">Try another keyword or switch to a different category.</p>
+                        <a href="{% url 'Pharmacy:shop-products' %}" class="btn btn-primary">See All Products</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

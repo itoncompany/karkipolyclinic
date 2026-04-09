@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block main_content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+	<div class="container">
+		<div class="row align-items-center inner-banner">
+			<div class="col-md-12 col-12 text-center">
+				<nav aria-label="breadcrumb" class="page-breadcrumb">
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="{% url 'MainApps:home' %}"><i class="isax isax-home-15"></i></a></li>
+						<li class="breadcrumb-item" aria-current="page">Patient</li>
+						<li class="breadcrumb-item active">Appointments</li>
+					</ol>
+					<h2 class="breadcrumb-title">Appointments</h2>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<div class="breadcrumb-bg">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-01.png' %}" alt="img" class="breadcrumb-bg-01">
+		<img src="{% static 'assets/img/bg/breadcrumb-bg-02.png' %}" alt="img" class="breadcrumb-bg-02">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-03">
+		<img src="{% static 'assets/img/bg/breadcrumb-icon.png' %}" alt="img" class="breadcrumb-bg-04">
+	</div>
+</div>
+<!-- /Breadcrumb -->
+
+<!-- Page Content -->
+<div class="content doctor-content">
+	<div class="container">
+		<div class="row">
+
+			<!-- Profile Sidebar -->
+			{% include 'patients/partials/_sidebar.html' %}
+			<!-- /Profile Sidebar -->
+
+			<div class="col-lg-8 col-xl-9">
+				<div class="dashboard-header">
+					<h3>Appointments</h3>
+				</div>
+				<div class="appointment-tab-head">
+					<div class="appointment-tabs">
+						<ul class="nav nav-pills inner-tab" id="pills-tab" role="tablist">
+							<li class="nav-item" role="presentation">
+								<button class="nav-link active" id="pills-upcoming-tab" data-bs-toggle="pill"
+									data-bs-target="#pills-upcoming" type="button" role="tab"
+									aria-controls="pills-upcoming"
+									aria-selected="true">Upcoming<span>{{ upcoming_count }}</span></button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link" id="pills-cancel-tab" data-bs-toggle="pill"
+									data-bs-target="#pills-cancel" type="button" role="tab"
+									aria-controls="pills-cancel"
+									aria-selected="false">Cancelled<span>{{ cancelled_count }}</span></button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link" id="pills-complete-tab" data-bs-toggle="pill"
+									data-bs-target="#pills-complete" type="button" role="tab"
+									aria-controls="pills-complete"
+									aria-selected="false">Completed<span>{{ completed_count }}</span></button>
+							</li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="tab-content">
+					<!-- Upcoming Appointments Tab -->
+					<div class="tab-pane fade show active" id="pills-upcoming" role="tabpanel" aria-labelledby="pills-upcoming-tab">
+						{% for appt in upcoming_appointments %}
+						<div class="appointment-wrap">
+							<ul>
+								<li>
+									<div class="patinet-information">
+										<a href="{% url 'Doctors:doctor_profile' appt.doctor.id %}">
+											<img src="{{ appt.doctor.profile_image_url }}" alt="Dr. {{ appt.doctor.full_name }}">
+										</a>
+										<div class="patient-info">
+											<p>#Apt{{ appt.id }}</p>
+											<h6><a href="{% url 'Doctors:doctor_profile' appt.doctor.id %}">Dr. {{ appt.doctor.user.first_name }} {{ appt.doctor.user.last_name }}</a>
+												{% if appt.is_new %}<span class="badge new-tag">New</span>{% endif %}
+											</h6>
+										</div>
+									</div>
+								</li>
+								<li class="appointment-info">
+									<p><i class="isax isax-clock5"></i>{{ appt.appointment_date|date:"d M Y h:i A" }}</p>
+									<ul class="d-flex apponitment-types">
+										<li>{{ appt.appointment_for|capfirst }}</li>
+										<li>ID: {{ appt.patient_unique_id }}</li>
+										<li>{{ appt.get_patient_type_display }}</li>
+										<li>{{ appt.display_ward_name }}</li>
+										{% if appt.appointment_for == 'student' and appt.student_name %}<li>Student: {{ appt.student_name }}</li>{% endif %}
+										{% if appt.symptoms %}<li>{{ appt.symptoms }}</li>{% endif %}
+									</ul>
+								</li>
+								<li class="mail-info-patient">
+									<ul>
+										{% if appt.doctor.user.email %}
+										<li><i class="isax isax-sms5"></i>{{ appt.doctor.user.email }}</li>
+										{% endif %}
+										{% if appt.primary_contact_number %}
+										<li><i class="isax isax-call5"></i>{{ appt.primary_contact_number }}</li>
+										{% endif %}
+										{% if appt.nominee_name %}
+										<li><i class="isax isax-profile-2user5"></i>{{ appt.nominee_name }}{% if appt.nominee_relationship %} ({{ appt.nominee_relationship }}){% endif %}</li>
+										{% endif %}
+									</ul>
+								</li>
+								<li class="appointment-action">
+									<ul>
+										<li>
+											<a href="{% url 'Doctors:doctor_profile' appt.doctor.id %}"><i class="isax isax-eye4"></i></a>
+										</li>
+									</ul>
+								</li>
+								<li class="appointment-detail-btn">
+									<span class="badge badge-soft-info p-2">
+										{% if appt.status == 'pending' %}Pending{% else %}Upcoming{% endif %}
+									</span>
+								</li>
+							</ul>
+						</div>
+						{% empty %}
+						<div class="text-center py-5">
+							<p class="text-muted">No upcoming appointments.</p>
+						</div>
+						{% endfor %}
+					</div>
+					<!-- /Upcoming Appointments Tab -->
+
+					<!-- Cancelled Appointments Tab -->
+					<div class="tab-pane fade" id="pills-cancel" role="tabpanel" aria-labelledby="pills-cancel-tab">
+						{% for appt in cancelled_appointments %}
+						<div class="appointment-wrap">
+							<ul>
+								<li>
+									<div class="patinet-information">
+										<a href="{% url 'Doctors:doctor_profile' appt.doctor.id %}">
+											<img src="{{ appt.doctor.profile_image_url }}" alt="Dr. {{ appt.doctor.full_name }}">
+										</a>
+										<div class="patient-info">
+											<p>#Apt{{ appt.id }}</p>
+											<h6><a href="{% url 'Doctors:doctor_profile' appt.doctor.id %}">Dr. {{ appt.doctor.user.first_name }} {{ appt.doctor.user.last_name }}</a></h6>
+										</div>
+									</div>
+								</li>
+								<li class="appointment-info">
+									<p><i class="isax isax-clock5"></i>{{ appt.appointment_date|date:"d M Y h:i A" }}</p>
+									{% if appt.cancel_reason %}
+									<p class="text-danger"><small>Reason: {{ appt.cancel_reason }}</small></p>
+									{% endif %}
+								</li>
+								<li class="mail-info-patient">
+									<ul>
+										{% if appt.doctor.user.email %}
+										<li><i class="isax isax-sms5"></i>{{ appt.doctor.user.email }}</li>
+										{% endif %}
+									</ul>
+								</li>
+								<li class="appointment-detail-btn">
+									<span class="badge badge-soft-danger p-2">Cancelled</span>
+								</li>
+							</ul>
+						</div>
+						{% empty %}
+						<div class="text-center py-5">
+							<p class="text-muted">No cancelled appointments.</p>
+						</div>
+						{% endfor %}
+					</div>
+					<!-- /Cancelled Appointments Tab -->
+
+					<!-- Completed Appointments Tab -->
+					<div class="tab-pane fade" id="pills-complete" role="tabpanel" aria-labelledby="pills-complete-tab">
+						{% for appt in completed_appointments %}
+						<div class="appointment-wrap">
+							<ul>
+								<li>
+									<div class="patinet-information">
+										<a href="{% url 'Doctors:doctor_profile' appt.doctor.id %}">
+											<img src="{{ appt.doctor.profile_image_url }}" alt="Dr. {{ appt.doctor.full_name }}">
+										</a>
+										<div class="patient-info">
+											<p>#Apt{{ appt.id }}</p>
+											<h6><a href="{% url 'Doctors:doctor_profile' appt.doctor.id %}">Dr. {{ appt.doctor.user.first_name }} {{ appt.doctor.user.last_name }}</a></h6>
+										</div>
+									</div>
+								</li>
+								<li class="appointment-info">
+									<p><i class="isax isax-clock5"></i>{{ appt.appointment_date|date:"d M Y h:i A" }}</p>
+									<ul class="d-flex apponitment-types">
+										<li>{{ appt.appointment_for|capfirst }}</li>
+										<li>ID: {{ appt.patient_unique_id }}</li>
+										<li>{{ appt.get_patient_type_display }}</li>
+										<li>{{ appt.display_ward_name }}</li>
+										{% if appt.appointment_for == 'student' and appt.student_name %}<li>Student: {{ appt.student_name }}</li>{% endif %}
+									</ul>
+								</li>
+								<li class="mail-info-patient">
+									<ul>
+										{% if appt.doctor.user.email %}
+										<li><i class="isax isax-sms5"></i>{{ appt.doctor.user.email }}</li>
+										{% endif %}
+									</ul>
+								</li>
+								<li class="appointment-detail-btn">
+									<span class="badge badge-soft-success p-2">Completed</span>
+								</li>
+							</ul>
+						</div>
+						{% empty %}
+						<div class="text-center py-5">
+							<p class="text-muted">No completed appointments.</p>
+						</div>
+						{% endfor %}
+					</div>
+					<!-- /Completed Appointments Tab -->
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /Page Content -->
+{% endblock %}
